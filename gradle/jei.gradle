@@ -49,9 +49,20 @@ def verifyFixture = tasks.register('verifyJeiFixture') {
     }
 }
 
-def mapJei = renamer.classes('mapJeiForDevelopment') {
+// JEI 4.16.5.1030 ships a Java 21 build helper outside the runtime package.
+// Forge 1.12 scans every .class and skips the entire mod when it encounters that file.
+def jeiRuntime = tasks.register('prepareJeiRuntime', Zip) {
     dependsOn verifyFixture
-    input.fileProvider(originalJei)
+    from({ zipTree(originalJei.get()) }) {
+        exclude 'java/mezz/jei/config/Tags.class'
+    }
+    destinationDirectory = layout.buildDirectory.dir('jei')
+    archiveFileName = "jei-${project.jei_version}-runtime.jar"
+}
+
+def mapJei = renamer.classes('mapJeiForDevelopment') {
+    dependsOn jeiRuntime
+    input.set(jeiRuntime.flatMap { it.archiveFile })
     map.from minecraft.dependency.toSrgFile
     libraries.setFrom(configurations.runtimeClasspath)
     reverse = true
@@ -134,6 +145,19 @@ tasks.register('verifyJeiLaunch') {
     description = 'Checks that only the optional JEI client launch includes its mapped dependency and Forge copy.'
     dependsOn tasks.named('genEclipseRuns')
     doLast {
+        new ZipFile(mappedJei.get().asFile).withCloseable { zip ->
+            if (!zip.getEntry('mezz/jei/JustEnoughItems.class')) {
+                throw new GradleException('Missing JEI entry point in the development archive')
+            }
+            zip.entries().findAll { it.name.endsWith('.class') }.each { entry ->
+                zip.getInputStream(entry).withCloseable { stream ->
+                    byte[] header = stream.readNBytes(8)
+                    if (header.length != 8 || header[6] != 0 || (header[7] & 255) > 52) {
+                        throw new GradleException("JEI class cannot be read by Forge 1.12: ${entry.name}")
+                    }
+                }
+            }
+        }
         ['runClient', 'runServer', 'runClientJei'].each { String name ->
             Node launch = new XmlParser(false, false).parse(file("${name}.launch"))
             List<String> archives = launch.listAttribute.find {
