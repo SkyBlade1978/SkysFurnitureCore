@@ -76,8 +76,9 @@ tasks.named('genEclipseRuns') {
     doLast {
         def parser = new XmlParser(false, false)
         normalRuns.each { String name, String side ->
+            // Forge's class and resource lookup depends on the order supplied by ForgeGradle.
             List<File> runtime = standaloneClasspath(tasks.named(name).get().classpath).files
-                    .collect { it.canonicalFile }.unique().sort { it.path }
+                    .collect { it.canonicalFile }.unique()
             List<File> missing = runtime.findAll { !it.isFile() }
             if (!missing.isEmpty()) {
                 throw new GradleException("${name} launch archives are missing: ${missing}")

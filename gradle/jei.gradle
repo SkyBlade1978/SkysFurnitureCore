@@ -142,6 +142,13 @@ tasks.register('verifyJeiLaunch') {
                 new XmlParser(false, false).parseText(it.@value).attribute('externalArchive')
             }.findAll { it }
             boolean withJei = name == 'runClientJei'
+            // Mergetool also contains Side.class, with a third side that Forge's network channels cannot handle.
+            File forge = withJei ? patchedForge.get().asFile : originalForge.get()
+            int forgeIndex = archives.indexOf(forge.canonicalPath)
+            int toolIndex = archives.findIndexOf { file(it).name.startsWith('mergetool-') }
+            if (forgeIndex < 0 || (toolIndex >= 0 && toolIndex < forgeIndex)) {
+                throw new GradleException("The Forge runtime must precede Mergetool in ${name}")
+            }
             if (archives.contains(mappedJei.get().asFile.canonicalPath) != withJei
                     || archives.contains(patchedForge.get().asFile.canonicalPath) != withJei
                     || archives.any { !file(it).isFile() }) {
