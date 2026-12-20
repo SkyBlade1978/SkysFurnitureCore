@@ -23,7 +23,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.model.IModel;
-import net.minecraftforge.client.model.IRetexturableModel;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -133,13 +132,13 @@ final class MaterialShelfRenderer {
 
 	private IModel loadShelfModel(ResourceLocation name, MaterialShelfDisplay display) {
 		if (display == MaterialShelfDisplay.DOOR) {
-			String path = name.getResourcePath();
+			String path = name.getPath();
 			int doorSuffix = path.indexOf("_door");
 			if (doorSuffix < 1) {
 				return null;
 			}
 
-			String door = name.getResourceDomain() + ":blocks/" + path.substring(0, doorSuffix);
+			String door = name.getNamespace() + ":blocks/" + path.substring(0, doorSuffix);
 			ResourceLocation upper = new ResourceLocation(door + "_door_upper");
 			ResourceLocation lower = new ResourceLocation(door + "_door_lower");
 			ResourceLocation edge = new ResourceLocation(door + "_block");
@@ -156,9 +155,9 @@ final class MaterialShelfRenderer {
 			return null;
 		}
 
-		String path = name.getResourcePath();
+		String path = name.getPath();
 		String metal = path.substring(0, path.indexOf('_'));
-		ResourceLocation texture = materialTexture(name.getResourceDomain(), metal);
+		ResourceLocation texture = materialTexture(name.getNamespace(), metal);
 		if (!hasTexture(texture)) {
 			return null;
 		}
@@ -198,11 +197,11 @@ final class MaterialShelfRenderer {
 	private IModel retexture(String path, ImmutableMap<String, String> textures) {
 		// Item forms such as powder and small powder can share the same shape and textures.
 		return this.variants.row(path).computeIfAbsent(textures, bindings ->
-			((IRetexturableModel)TileEntityShelvingUnitRenderer.loadModel(path)).retexture(bindings));
+			TileEntityShelvingUnitRenderer.loadModel(path).retexture(bindings));
 	}
 
 	private static boolean hasTexture(ResourceLocation texture) {
-		ResourceLocation file = new ResourceLocation(texture.getResourceDomain(), "textures/" + texture.getResourcePath() + ".png");
+		ResourceLocation file = new ResourceLocation(texture.getNamespace(), "textures/" + texture.getPath() + ".png");
 		try (IResource resource = Minecraft.getMinecraft().getResourceManager().getResource(file)) {
 			return true;
 		} catch (IOException missing) {

@@ -3,7 +3,7 @@
   "textures": {
     "wood": "minecraft:blocks/planks_oak",
     "red": "minecraft:blocks/wool_colored_red",
-    "blanket": "minecraft:blocks/bed_feet_top",
+    "blanket": "#red",
     "pillow": "minecraft:blocks/wool_colored_white",
     "sheet": "minecraft:blocks/wool_colored_white"
   },

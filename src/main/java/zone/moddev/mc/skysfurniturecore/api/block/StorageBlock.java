@@ -126,14 +126,14 @@ public abstract class StorageBlock extends Block {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		EnumFacing front = placer == null ? EnumFacing.SOUTH : placer.getHorizontalFacing().getOpposite();
 		return this.getDefaultState().withProperty(FACING, front);
 	}
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3));
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3));
 	}
 
 	@Override
@@ -153,7 +153,8 @@ public abstract class StorageBlock extends Block {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		StorageTile storage = getStorage(world, pos);
 		if (player.isSneaking() || storage == null) {
 			return false;
@@ -163,7 +164,7 @@ public abstract class StorageBlock extends Block {
 			? SurfaceItemHit.traceFromPlayer(state, world, pos, player) : null;
 		if (SurfaceItemHit.isItemHit(hit)) {
 			return SurfaceDisplayBlocker.interact(world, pos, storage, player, hand, held,
-				(float)(hit.hitVec.xCoord - pos.getX()), (float)(hit.hitVec.zCoord - pos.getZ()));
+				(float)(hit.hitVec.x - pos.getX()), (float)(hit.hitVec.z - pos.getZ()));
 		}
 
 		if (this.surface != null && side == EnumFacing.UP && this.isSurfaceHit(state, hitX, hitY, hitZ)) {
@@ -184,12 +185,12 @@ public abstract class StorageBlock extends Block {
 			AxisAlignedBB handle = drawer.getInteractionBounds(this.definition);
 			if (drawer.getHandle() == null && storage.isDrawerOpen(drawer.getKey())) {
 				Vec3d travel = this.getDrawerTravel(drawer, state);
-				handle = handle.offset(travel.xCoord, travel.yCoord, travel.zCoord);
+				handle = handle.offset(travel.x, travel.y, travel.z);
 			}
 			handle = rotate(handle, state.getValue(FACING));
-			if (hitPoint.xCoord >= handle.minX && hitPoint.xCoord <= handle.maxX
-					&& hitPoint.yCoord >= handle.minY && hitPoint.yCoord < handle.maxY
-					&& hitPoint.zCoord >= handle.minZ && hitPoint.zCoord <= handle.maxZ) {
+			if (hitPoint.x >= handle.minX && hitPoint.x <= handle.maxX
+					&& hitPoint.y >= handle.minY && hitPoint.y < handle.maxY
+					&& hitPoint.z >= handle.minZ && hitPoint.z <= handle.maxZ) {
 				if (!world.isRemote) {
 					if (drawer.getSlots() > 54) {
 						StorageGuiHandler.openCell(player, storage, drawer.getKey());
@@ -248,7 +249,7 @@ public abstract class StorageBlock extends Block {
 	public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random random) {
 		StorageTile storage = getStorage(world, pos);
 		if (storage != null) {
-			SurfaceDisplayEffects.tickSurface(world, new Vec3d(pos).addVector(0.5D + storage.getSurfaceOffsetX(),
+			SurfaceDisplayEffects.tickSurface(world, new Vec3d(pos).add(0.5D + storage.getSurfaceOffsetX(),
 				storage.getSurfaceHeight(), 0.5D + storage.getSurfaceOffsetZ()),
 				storage.getSurfaceSetting(), 1.0D, random);
 		}
@@ -280,7 +281,7 @@ public abstract class StorageBlock extends Block {
 
 	@Override
 	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter,
-			List<AxisAlignedBB> collisions, Entity entity) {
+			List<AxisAlignedBB> collisions, Entity entity, boolean isActualState) {
 		for (AxisAlignedBB part : this.getStorageBoxes(state, world, pos)) {
 			addCollisionBoxToList(pos, filter, collisions, part);
 		}
@@ -308,7 +309,7 @@ public abstract class StorageBlock extends Block {
 		}
 
 		StorageTile storage = getStorage(world, pos);
-		if (willHarvest && storage != null && !storage.getUnresolvedItems().hasNoTags()) {
+		if (willHarvest && storage != null && !storage.getUnresolvedItems().isEmpty()) {
 			return true;
 		}
 
@@ -321,7 +322,7 @@ public abstract class StorageBlock extends Block {
 		StorageTile storage = getStorage(world, pos);
 		if (storage != null && !drops.isEmpty()) {
 			NBTTagCompound saved = storage.getUnresolvedItems();
-			if (!saved.hasNoTags()) {
+			if (!saved.isEmpty()) {
 				drops.get(0).setTagInfo("BlockEntityTag", saved);
 			}
 		}
@@ -377,7 +378,7 @@ public abstract class StorageBlock extends Block {
 			if (shape != null) {
 				if (actual.getValue(drawer.getOpenProperty())) {
 					Vec3d travel = this.getDrawerTravel(drawer, actual);
-					shape = shape.offset(travel.xCoord, travel.yCoord, travel.zCoord);
+					shape = shape.offset(travel.x, travel.y, travel.z);
 				}
 				boxes.add(rotate(shape, facing));
 			}

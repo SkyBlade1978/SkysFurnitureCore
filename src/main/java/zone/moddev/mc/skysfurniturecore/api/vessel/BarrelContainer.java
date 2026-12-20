@@ -77,14 +77,14 @@ public class BarrelContainer extends Container {
 
 	@Override
 	public ItemStack transferStackInSlot(EntityPlayer player, int index) {
-		if (index < 0 || index >= this.inventorySlots.size()) return null;
+		if (index < 0 || index >= this.inventorySlots.size()) return ItemStack.EMPTY;
 		Slot slot = this.inventorySlots.get(index);
-		if (!slot.getHasStack() || !slot.canTakeStack(player)) return null;
+		if (!slot.getHasStack() || !slot.canTakeStack(player)) return ItemStack.EMPTY;
 		ItemStack stack = slot.getStack();
 		ItemStack before = stack.copy();
 		if (index < 2 ? !this.mergeItemStack(stack, 2, this.inventorySlots.size(), true)
-				: !this.barrel.canAddBatchIngredient(stack) || !this.mergeItemStack(stack, 0, 1, false)) return null;
-		if (stack.stackSize == 0) slot.putStack(null);
+				: !this.barrel.canAddBatchIngredient(stack) || !this.mergeItemStack(stack, 0, 1, false)) return ItemStack.EMPTY;
+		if (stack.getCount() == 0) slot.putStack(ItemStack.EMPTY);
 		else slot.onSlotChanged();
 		if (index < 2) this.barrel.markForContentsUpdate();
 		return before;

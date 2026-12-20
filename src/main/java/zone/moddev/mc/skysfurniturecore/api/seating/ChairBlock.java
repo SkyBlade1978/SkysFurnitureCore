@@ -10,7 +10,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -43,12 +42,11 @@ public abstract class ChairBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
-			EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
-
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
 		if (worldIn.isRemote) {
 			return true;
 		}
-		for (FurnitureSeat seat : worldIn.getEntitiesWithinAABB(FurnitureSeat.class, new AxisAlignedBB(pos).expandXyz(1))) {
+		for (FurnitureSeat seat : worldIn.getEntitiesWithinAABB(FurnitureSeat.class, new AxisAlignedBB(pos).grow(1))) {
 			if (seat.isAt(pos)) {
 				return !seat.isBeingRidden() && playerIn.startRiding(seat);
 			}
@@ -108,15 +106,14 @@ public abstract class ChairBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
-
-		return super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer, stack).withProperty(FACING, placer.getHorizontalFacing());
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
+		return super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer, hand).withProperty(FACING, placer.getHorizontalFacing());
 	}
 
 	@Override
 	public IBlockState getStateFromMeta(int meta)
 	{
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta));
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta));
 	}
 
 	@Override
@@ -140,7 +137,7 @@ public abstract class ChairBlock extends HorizontalFurnitureBlock {
 	@Override
 	public int getComparatorInputOverride(IBlockState blockState, World worldIn, BlockPos pos)
 	{
-		for (FurnitureSeat seat : worldIn.getEntitiesWithinAABB(FurnitureSeat.class, new AxisAlignedBB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0D, pos.getY() + 1.0D, pos.getZ() + 1.0D).expand(1D, 1D, 1D)))
+		for (FurnitureSeat seat : worldIn.getEntitiesWithinAABB(FurnitureSeat.class, new AxisAlignedBB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0D, pos.getY() + 1.0D, pos.getZ() + 1.0D).grow(1D, 1D, 1D)))
 			if (seat.isAt(pos))
 				return seat.isBeingRidden() ? 1 : 0;
 
@@ -182,7 +179,7 @@ public abstract class ChairBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter,
-			List<AxisAlignedBB> boxes, Entity entity) {
+			List<AxisAlignedBB> boxes, Entity entity, boolean isActualState) {
 		if (!(entity instanceof FurnitureSeat)) {
 			for (AxisAlignedBB shape : this.getSeatCollisions(state)) {
 				addCollisionBoxToList(pos, filter, boxes, shape);

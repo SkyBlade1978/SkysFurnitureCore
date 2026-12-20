@@ -1,5 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.surface;
 
+import net.minecraft.util.EnumActionResult;
 import java.util.function.BooleanSupplier;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -66,7 +67,7 @@ public final class VanillaFoodPlacement {
 	 * @return whether it is a supported vanilla food variant
 	 */
 	public static boolean isKnownFood(ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0 || !(stack.getItem() instanceof ItemFood)) return false;
+		if (stack == null || stack.getCount() <= 0 || !(stack.getItem() instanceof ItemFood)) return false;
 		for (VanillaSurfaceFoods.Food food : VanillaSurfaceFoods.all()) {
 			if (food.item == stack.getItem() && (food.metadata < 0 || food.metadata == stack.getMetadata())) return true;
 		}
@@ -83,7 +84,7 @@ public final class VanillaFoodPlacement {
 		IBlockState state = world.getBlockState(pos);
 		Block block = state.getBlock();
 		return block.getRegistryName() != null
-			&& "minecraft".equals(block.getRegistryName().getResourceDomain())
+			&& "minecraft".equals(block.getRegistryName().getNamespace())
 			&& block != Blocks.CRAFTING_TABLE && !block.hasTileEntity(state)
 			&& state.isFullCube() && state.isSideSolid(world, pos, EnumFacing.UP);
 	}
@@ -114,7 +115,7 @@ public final class VanillaFoodPlacement {
 		EntityPlayer player = event.getEntityPlayer();
 		ItemStack held = event.getItemStack();
 		if (player instanceof FakePlayer || !player.isSneaking() || !isKnownFood(held)
-				|| player.getHeldItemOffhand() != null && player.getHeldItemOffhand().stackSize > 0) return;
+				|| !player.getHeldItemOffhand().isEmpty()) return;
 		World world = event.getWorld();
 		BlockPos support = event.getPos();
 		BlockPos display = support.up();
@@ -122,12 +123,11 @@ public final class VanillaFoodPlacement {
 				|| world.getBlockState(display).getBlock() != Blocks.AIR || !isSupport(world, support)
 				|| !mayEdit(world, support, player, held) || !mayEdit(world, display, player, held)) return;
 		if (!world.isRemote && !place(world, display, held, player.getHorizontalFacing())) return;
-		if (!world.isRemote && !player.capabilities.isCreativeMode && --held.stackSize <= 0) {
-			player.setHeldItem(event.getHand(), null);
+		if (!world.isRemote && !player.capabilities.isCreativeMode) {
+			held.shrink(1);
 		}
-		// Forge 1.10 reports a cancelled block click as PASS, then tries the held food in air.
-		// Suppress only that immediate follow-up on both sides, without a global item-use hook.
-		player.getCooldownTracker().setCooldown(held.getItem(), 4);
+		// Consume this click so Minecraft does not also eat the food after placing it.
+		event.setCancellationResult(EnumActionResult.SUCCESS);
 		event.setCanceled(true);
 	}
 }

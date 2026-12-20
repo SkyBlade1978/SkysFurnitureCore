@@ -45,7 +45,7 @@ public final class GuiFurnitureLabel extends GuiContainer {
 		Keyboard.enableRepeatEvents(true);
 
 		String draft = this.text == null ? this.menu.getText() : this.text.getText();
-		this.text = new GuiTextField(0, this.fontRendererObj, this.guiLeft + 12, this.guiTop + 28, this.xSize - 24, 20);
+		this.text = new GuiTextField(0, this.fontRenderer, this.guiLeft + 12, this.guiTop + 28, this.xSize - 24, 20);
 		this.text.setMaxStringLength(FurnitureLabel.MAX_LENGTH);
 		this.text.setText(draft);
 		this.text.setFocused(true);
@@ -80,7 +80,7 @@ public final class GuiFurnitureLabel extends GuiContainer {
 		drawRect(this.guiLeft, this.guiTop, this.guiLeft + this.xSize, this.guiTop + this.ySize, 0xFF2E170A);
 		drawRect(this.guiLeft + 3, this.guiTop + 3, this.guiLeft + this.xSize - 3, this.guiTop + this.ySize - 3, 0xFFC19761);
 		String title = I18n.format("sign.edit");
-		this.fontRendererObj.drawString(title, this.guiLeft + (this.xSize - this.fontRendererObj.getStringWidth(title)) / 2,
+		this.fontRenderer.drawString(title, this.guiLeft + (this.xSize - this.fontRenderer.getStringWidth(title)) / 2,
 			this.guiTop + 12, 0xFF2F1C10);
 	}
 

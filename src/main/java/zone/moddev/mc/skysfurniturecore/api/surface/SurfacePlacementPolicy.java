@@ -34,7 +34,7 @@ public final class SurfacePlacementPolicy {
 	 * @return whether physical placement handling applies
 	 */
 	public static boolean placesAsBlock(ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0) {
+		if (stack == null || stack.getCount() <= 0) {
 			return false;
 		}
 

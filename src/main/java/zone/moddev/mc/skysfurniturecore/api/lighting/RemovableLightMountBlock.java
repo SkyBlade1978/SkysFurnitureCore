@@ -37,7 +37,7 @@ public abstract class RemovableLightMountBlock extends LightMountBlock {
 	}
 
 	@Override
-	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity) {
+	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity, boolean isActualState) {
 		for (AxisAlignedBB box : this.getLightDefinition().getGeometry().get(state.getValue(HorizontalFurnitureBlock.FACING)).collision) {
 			addCollisionBoxToList(pos, filter, boxes, box);
 		}
@@ -55,7 +55,7 @@ public abstract class RemovableLightMountBlock extends LightMountBlock {
 
 	@Override
 	@SideOnly(Side.CLIENT)
-	public BlockRenderLayer getBlockLayer() {
+	public BlockRenderLayer getRenderLayer() {
 		return BlockRenderLayer.CUTOUT;
 	}
 
@@ -86,8 +86,9 @@ public abstract class RemovableLightMountBlock extends LightMountBlock {
 	}
 
 	@Override
-	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX,
+	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX,
 			float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 		if (this.tryUseItem(worldIn, pos, state, playerIn, heldItem)) {
 			return true;
 		}
@@ -103,7 +104,7 @@ public abstract class RemovableLightMountBlock extends LightMountBlock {
 			return true;
 		}
 
-		return super.onBlockActivated(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
+		return super.onBlockActivated(worldIn, pos, state, playerIn, hand, side, hitX, hitY, hitZ);
 	}
 
 	/**
@@ -116,7 +117,7 @@ public abstract class RemovableLightMountBlock extends LightMountBlock {
 	 * @return whether an additional-source interaction was accepted
 	 */
 	protected boolean tryAddContent(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, ItemStack heldItem) {
-		if (heldItem == null || heldItem.stackSize <= 0 || !LightDefinition.matches(heldItem, this.getContentBlock()))
+		if (heldItem.isEmpty() || !LightDefinition.matches(heldItem, this.getContentBlock()))
 			return false;
 		Block next = getAdditionalContentVariant();
 		if (next == null)
@@ -124,7 +125,7 @@ public abstract class RemovableLightMountBlock extends LightMountBlock {
 		if (!worldIn.isRemote) {
 			this.getLightAppearance().replace(worldIn, pos, next.getDefaultState().withProperty(FACING, state.getValue(FACING)), 3);
 			if (!playerIn.capabilities.isCreativeMode)
-				heldItem.stackSize--;
+				heldItem.shrink(1);
 		}
 		return true;
 	}
@@ -142,7 +143,7 @@ public abstract class RemovableLightMountBlock extends LightMountBlock {
 	protected boolean tryTakeLightOut(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem) {
 		Item lightItem = Item.getItemFromBlock(getContentBlock());
 
-		if (heldItem == null || heldItem.stackSize <= 0) {
+		if (heldItem.isEmpty()) {
 			if (!worldIn.isRemote) {
 				this.getLightAppearance().replace(worldIn, pos, getEmptyVariant().getDefaultState().withProperty(FACING, state.getValue(FACING)), 3);
 
@@ -162,8 +163,8 @@ public abstract class RemovableLightMountBlock extends LightMountBlock {
 			this.getLightAppearance().replace(worldIn, pos, getEmptyVariant().getDefaultState().withProperty(FACING, state.getValue(FACING)), 3);
 
 			if (!playerIn.capabilities.isCreativeMode) {
-				if (heldItem.stackSize < heldItem.getMaxStackSize()) {
-					heldItem.stackSize++;
+				if (heldItem.getCount() < heldItem.getMaxStackSize()) {
+					heldItem.grow(1);
 				} else {
 					playerIn.inventory.addItemStackToInventory(new ItemStack(getContentBlock(), 1));
 				}

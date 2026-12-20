@@ -146,7 +146,7 @@ public enum MaterialShelfDisplay {
 	 * @return a presentation preset, or null when the item is outside the supported families
 	 */
 	public static MaterialShelfDisplay find(ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0) {
+		if (stack == null || stack.getCount() <= 0) {
 			return null;
 		}
 
@@ -169,7 +169,7 @@ public enum MaterialShelfDisplay {
 			}
 		}
 
-		String path = name.getResourcePath();
+		String path = name.getPath();
 		if ("human_detector".equals(path)) {
 			return BLOCK;
 		}
@@ -256,7 +256,7 @@ public enum MaterialShelfDisplay {
 	}
 
 	private static boolean isGemResource(ResourceLocation name) {
-		return name != null && "basegems".equals(name.getResourceDomain());
+		return name != null && "basegems".equals(name.getNamespace());
 	}
 
 	/**
@@ -265,8 +265,8 @@ public enum MaterialShelfDisplay {
 	 * @return whether the namespace is supported by material shelf rendering
 	 */
 	public static boolean isMaterialResource(ResourceLocation name) {
-		return name != null && ("basemetals".equals(name.getResourceDomain())
-			|| "modernmetals".equals(name.getResourceDomain()) || "baseminerals".equals(name.getResourceDomain())
+		return name != null && ("basemetals".equals(name.getNamespace())
+			|| "modernmetals".equals(name.getNamespace()) || "baseminerals".equals(name.getNamespace())
 			|| isGemResource(name));
 	}
 }

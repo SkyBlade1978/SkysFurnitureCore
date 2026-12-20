@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.VertexBuffer;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.util.math.AxisAlignedBB;
 
 /** Fine dry goods have an opaque fill with small kernels touching its surface. */
@@ -60,7 +60,7 @@ final class GranularBarrelRenderer {
 			GlStateManager.translate(x, y + fillHeight(fraction), z);
 			GlStateManager.color(1, 1, 1, 1);
 			Tessellator tessellator = Tessellator.getInstance();
-			VertexBuffer buffer = tessellator.getBuffer();
+			BufferBuilder buffer = tessellator.getBuffer();
 			buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR_NORMAL);
 			int base = shade(colour, 0.82D);
 			top(buffer, texture, INNER, EDGE, 1 - INNER, INNER, 0, base);
@@ -79,7 +79,7 @@ final class GranularBarrelRenderer {
 		}
 	}
 
-	private static void top(VertexBuffer buffer, TextureAtlasSprite texture, double x1, double z1,
+	private static void top(BufferBuilder buffer, TextureAtlasSprite texture, double x1, double z1,
 			double x2, double z2, double y, int colour) {
 		vertex(buffer, texture, x1, y, z1, colour, 0, 1, 0);
 		vertex(buffer, texture, x1, y, z2, colour, 0, 1, 0);
@@ -87,7 +87,7 @@ final class GranularBarrelRenderer {
 		vertex(buffer, texture, x2, y, z1, colour, 0, 1, 0);
 	}
 
-	private static void walls(VertexBuffer buffer, TextureAtlasSprite texture, AxisAlignedBB b, int colour) {
+	private static void walls(BufferBuilder buffer, TextureAtlasSprite texture, AxisAlignedBB b, int colour) {
 		for (int face = 0; face < 4; face++) {
 			double x1 = face == 1 || face == 2 ? b.maxX : b.minX;
 			double z1 = face >= 2 ? b.maxZ : b.minZ;
@@ -102,7 +102,7 @@ final class GranularBarrelRenderer {
 		}
 	}
 
-	private static void vertex(VertexBuffer buffer, TextureAtlasSprite texture, double x, double y, double z,
+	private static void vertex(BufferBuilder buffer, TextureAtlasSprite texture, double x, double y, double z,
 			int colour, int nx, int ny, int nz) {
 		buffer.pos(x, y, z).tex(texture.getInterpolatedU(x * 16), texture.getInterpolatedV(z * 16))
 			.color((colour >> 16) & 255, (colour >> 8) & 255, colour & 255, 255).normal(nx, ny, nz).endVertex();

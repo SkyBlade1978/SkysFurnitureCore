@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'MinecraftModDevelopmentMods/SkysFurnitureCore' && github.ref == 'refs/heads/master-1.10' && inputs.confirm_live_publication
+    if: github.repository == 'MinecraftModDevelopmentMods/SkysFurnitureCore' && github.ref == 'refs/heads/master-1.12' && inputs.confirm_live_publication
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: release
@@ -40,7 +40,7 @@ jobs:
           version="$(value mod_version)"
           project="$(value curseforge_project_id)"
           file="$(value curseforge_file_id)"
-          [[ "$version" = "$REQUESTED" && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.110021$ ]]
+          [[ "$version" = "$REQUESTED" && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.112021$ ]]
           [[ "$project" = 1882883 && "$file" =~ ^[0-9]+$ ]]
           base="skys-furniture-core-$version"
           destination="https://maven.moddev.zone/releases/zone/moddev/mc/skys-furniture-core/$version"

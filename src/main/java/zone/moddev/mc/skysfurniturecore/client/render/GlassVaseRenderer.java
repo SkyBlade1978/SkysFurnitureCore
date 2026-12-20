@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.VertexBuffer;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -73,7 +73,7 @@ public final class GlassVaseRenderer implements SurfaceRenderRegistry.Renderer {
 	 * @param definition stem and flower placement configuration
 	 */
 	public static void renderPlant(ItemStack plant, double x, double y, double z, float yaw, FlowerContainerDefinition definition) {
-		if (plant == null || plant.stackSize <= 0) {
+		if (plant == null || plant.getCount() <= 0) {
 			return;
 		}
 
@@ -121,7 +121,7 @@ public final class GlassVaseRenderer implements SurfaceRenderRegistry.Renderer {
 			{1, 2, 6, 5}, {0, 1, 5, 4}, {3, 7, 6, 2}
 		};
 
-		VertexBuffer buffer = Tessellator.getInstance().getBuffer();
+		BufferBuilder buffer = Tessellator.getInstance().getBuffer();
 		buffer.begin(7, DefaultVertexFormats.POSITION_COLOR);
 
 		for (int[] face : faces) {

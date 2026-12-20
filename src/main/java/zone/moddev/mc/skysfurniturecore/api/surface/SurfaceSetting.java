@@ -436,10 +436,10 @@ public class SurfaceSetting {
 			for (int i = 0; i < list.tagCount(); i++) {
 				NBTTagCompound itemTag = list.getCompoundTagAt(i);
 				Slot slot = Slot.byIndex(itemTag.getByte("SurfaceSlot") & 255);
-				ItemStack itemStack = ItemStack.loadItemStackFromNBT(itemTag);
+				ItemStack itemStack = new ItemStack(itemTag);
 
 				if (!isEmpty(itemStack) && isEmpty(this.getItem(slot))) {
-					EnumFacing facing = EnumFacing.getHorizontal(itemTag.getByte("Facing") & 3);
+					EnumFacing facing = EnumFacing.byHorizontalIndex(itemTag.getByte("Facing") & 3);
 					this.put(slot, itemStack, facing);
 				}
 			}
@@ -448,8 +448,8 @@ public class SurfaceSetting {
 				this.axis = compound.getByte(AXIS_TAG) == 0 ? EnumFacing.Axis.X : EnumFacing.Axis.Z;
 			}
 		} else if (compound.hasKey("DisplayedItem", 10)) {
-			ItemStack legacyItem = ItemStack.loadItemStackFromNBT(compound.getCompoundTag("DisplayedItem"));
-			EnumFacing facing = compound.hasKey("DisplayedFacing", 3) ? EnumFacing.getHorizontal(compound.getInteger("DisplayedFacing") & 3) : EnumFacing.NORTH;
+			ItemStack legacyItem = new ItemStack(compound.getCompoundTag("DisplayedItem"));
+			EnumFacing facing = compound.hasKey("DisplayedFacing", 3) ? EnumFacing.byHorizontalIndex(compound.getInteger("DisplayedFacing") & 3) : EnumFacing.NORTH;
 
 			if (!isEmpty(legacyItem)) {
 				this.put(Slot.CENTER, legacyItem, facing);
@@ -772,7 +772,7 @@ public class SurfaceSetting {
 		}
 
 		ItemStack copy = itemStack.copy();
-		copy.stackSize = 1;
+		copy.setCount(1);
 		return copy;
 	}
 
@@ -781,7 +781,7 @@ public class SurfaceSetting {
 	}
 
 	private static boolean isEmpty(ItemStack itemStack) {
-		return itemStack == null || itemStack.stackSize <= 0;
+		return itemStack == null || itemStack.getCount() <= 0;
 	}
 
 	private static AxisAlignedBB union(AxisAlignedBB first, AxisAlignedBB second) {

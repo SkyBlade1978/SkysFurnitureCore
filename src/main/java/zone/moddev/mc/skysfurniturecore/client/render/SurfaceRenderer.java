@@ -12,8 +12,6 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderItem;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.client.model.IPerspectiveAwareModel;
-import net.minecraftforge.common.model.TRSRTransformation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting;
@@ -39,7 +37,7 @@ public final class SurfaceRenderer {
 	 * @param context placement context
 	 */
 	public static void render(ItemStack stack, SurfaceRenderContext context) {
-		if (stack == null || stack.stackSize <= 0) return;
+		if (stack == null || stack.getCount() <= 0) return;
 		SurfaceRenderRegistry.Renderer renderer = getRenderer(stack);
 		if (renderer == null) {
 			renderDefault(stack, context);
@@ -54,7 +52,7 @@ public final class SurfaceRenderer {
 	 * @return specialised renderer, or null for the generic item/block fallback
 	 */
 	public static SurfaceRenderRegistry.Renderer getRenderer(ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0) return null;
+		if (stack == null || stack.getCount() <= 0) return null;
 		SurfaceRenderRegistry.Renderer registered = SurfaceRenderRegistry.get(stack);
 		if (registered != null) return registered;
 		if (SurfaceSetting.classify(stack) == SurfaceSetting.Category.BOTTLE) return SurfaceBottleRenderer.INSTANCE;
@@ -107,10 +105,7 @@ public final class SurfaceRenderer {
 	 */
 	public static Pair<? extends IBakedModel, Matrix4f> fixedPerspective(IBakedModel model) {
 		ItemCameraTransforms.TransformType fixed = ItemCameraTransforms.TransformType.FIXED;
-		if (model instanceof IPerspectiveAwareModel) {
-			return ((IPerspectiveAwareModel)model).handlePerspective(fixed);
-		}
-		return Pair.of(model, new TRSRTransformation(model.getItemCameraTransforms().getTransform(fixed)).getMatrix());
+		return model.handlePerspective(fixed);
 	}
 
 	/**

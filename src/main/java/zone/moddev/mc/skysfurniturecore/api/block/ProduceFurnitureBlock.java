@@ -118,7 +118,7 @@ public abstract class ProduceFurnitureBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3)).withProperty(SECOND, (meta & 4) != 0);
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3)).withProperty(SECOND, (meta & 4) != 0);
 	}
 
 	@Override
@@ -128,7 +128,7 @@ public abstract class ProduceFurnitureBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase player, ItemStack stack) {
+			float hitZ, int meta, EntityLivingBase player, EnumHand hand) {
 		return this.getDefaultState().withProperty(FACING, player.getHorizontalFacing().getOpposite());
 	}
 
@@ -145,7 +145,7 @@ public abstract class ProduceFurnitureBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed) {
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed, BlockPos fromPos) {
 		if (!world.isRemote && (!this.rack || !state.getValue(SECOND)) && !this.hasSupport(world, pos)) {
 			world.destroyBlock(pos, true);
 		}
@@ -167,7 +167,7 @@ public abstract class ProduceFurnitureBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public EnumPushReaction getMobilityFlag(IBlockState state) {
+	public EnumPushReaction getPushReaction(IBlockState state) {
 		return EnumPushReaction.BLOCK;
 	}
 
@@ -236,7 +236,8 @@ public abstract class ProduceFurnitureBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		ProduceFurnitureTile owner = this.getOwner(world, pos, state);
 		if (owner == null) {
 			return false;
@@ -271,11 +272,11 @@ public abstract class ProduceFurnitureBlock extends HorizontalFurnitureBlock {
 			return true;
 		}
 
-		if (tray == null || held != null && ProduceTray.capacity(held) == 0) {
+		if (tray == null || !held.isEmpty() && ProduceTray.capacity(held) == 0) {
 			return false;
 		}
 		if (!world.isRemote && world.isBlockModifiable(player, pos)) {
-			if (held != null) {
+			if (!held.isEmpty()) {
 				if (tray.offer(held, false)) {
 					if (!player.capabilities.isCreativeMode) {
 						consume(player, hand, held);
@@ -330,8 +331,9 @@ public abstract class ProduceFurnitureBlock extends HorizontalFurnitureBlock {
 	}
 
 	private static void consume(EntityPlayer player, EnumHand hand, ItemStack stack) {
-		if (--stack.stackSize == 0) {
-			player.setHeldItem(hand, null);
+		stack.shrink(1);
+			if (stack.isEmpty()) {
+			player.setHeldItem(hand, ItemStack.EMPTY);
 		}
 	}
 
@@ -381,9 +383,9 @@ public abstract class ProduceFurnitureBlock extends HorizontalFurnitureBlock {
 			for (double y : new double[] { bounds.minY, bounds.maxY }) {
 				for (double z : new double[] { bounds.minZ, bounds.maxZ }) {
 					Vec3d point = new Vec3d(x, y, z).rotatePitch(pitch).rotateYaw(yaw)
-						.addVector(base.getX() + 0.5D, base.getY() + this.tierHeight(slot), base.getZ() + 0.5D);
-					AxisAlignedBB corner = new AxisAlignedBB(point.xCoord, point.yCoord, point.zCoord,
-						point.xCoord, point.yCoord, point.zCoord);
+						.add(base.getX() + 0.5D, base.getY() + this.tierHeight(slot), base.getZ() + 0.5D);
+					AxisAlignedBB corner = new AxisAlignedBB(point.x, point.y, point.z,
+						point.x, point.y, point.z);
 					outline = outline == null ? corner : outline.union(corner);
 				}
 			}
@@ -397,7 +399,7 @@ public abstract class ProduceFurnitureBlock extends HorizontalFurnitureBlock {
 		boolean upper = this.rack && state.getValue(SECOND);
 		BlockPos base = upper ? pos.down() : pos;
 		double yaw = yaw(state.getValue(FACING));
-		Vec3d centre = new Vec3d(base).addVector(0.5D, 0, 0.5D);
+		Vec3d centre = new Vec3d(base).add(0.5D, 0, 0.5D);
 		Vec3d localStart = start.subtract(centre).rotateYaw((float)Math.toRadians(-yaw));
 		Vec3d localEnd = end.subtract(centre).rotateYaw((float)Math.toRadians(-yaw));
 		RayTraceResult nearest = null;
@@ -405,20 +407,20 @@ public abstract class ProduceFurnitureBlock extends HorizontalFurnitureBlock {
 			float pitch = (float)Math.toRadians(-this.tierPitch(slot));
 			double height = this.tierHeight(slot);
 			AxisAlignedBB bounds = this.getSlotBounds(owner, slot);
-			RayTraceResult hit = bounds.calculateIntercept(localStart.addVector(0, -height, 0).rotatePitch(-pitch),
-				localEnd.addVector(0, -height, 0).rotatePitch(-pitch));
+			RayTraceResult hit = bounds.calculateIntercept(localStart.add(0, -height, 0).rotatePitch(-pitch),
+				localEnd.add(0, -height, 0).rotatePitch(-pitch));
 			if (hit == null) {
 				continue;
 			}
-			Vec3d point = hit.hitVec.rotatePitch(pitch).addVector(0, height, 0);
-			if (point.yCoord < (upper ? 1 : 0) || point.yCoord > (upper ? 2 : 1)) {
+			Vec3d point = hit.hitVec.rotatePitch(pitch).add(0, height, 0);
+			if (point.y < (upper ? 1 : 0) || point.y > (upper ? 2 : 1)) {
 				continue;
 			}
 			Vec3d worldHit = centre.add(point.rotateYaw((float)Math.toRadians(yaw)));
 			if (nearest == null || start.squareDistanceTo(worldHit) < start.squareDistanceTo(nearest.hitVec)) {
 				Vec3d normal = new Vec3d(hit.sideHit.getDirectionVec()).rotatePitch(pitch).rotateYaw((float)Math.toRadians(yaw));
-				nearest = new RayTraceResult(worldHit, EnumFacing.getFacingFromVector((float)normal.xCoord,
-					(float)normal.yCoord, (float)normal.zCoord), pos);
+				nearest = new RayTraceResult(worldHit, EnumFacing.getFacingFromVector((float)normal.x,
+					(float)normal.y, (float)normal.z), pos);
 				nearest.subHit = slot;
 			}
 		}

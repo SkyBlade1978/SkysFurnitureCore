@@ -39,6 +39,6 @@ public abstract class GridStorageTile extends StorageTile {
 			? state.getValue(GridStorageBlock.FACING) : EnumFacing.SOUTH;
 		return GridStorageBlock.rotateBounds(new AxisAlignedBB(0, 0, 0, this.layout.getColumns(),
 			this.layout.getHeightBlocks(), 1), facing)
-			.offset(this.pos).expand(1, 0, 1);
+			.offset(this.pos).grow(1, 0, 1);
 	}
 }

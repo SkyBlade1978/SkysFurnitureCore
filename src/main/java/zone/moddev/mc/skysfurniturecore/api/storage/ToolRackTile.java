@@ -60,7 +60,7 @@ public abstract class ToolRackTile extends DisplayStorageTile {
 		}
 
 		this.tools[slot] = stack.copy();
-		this.tools[slot].stackSize = 1;
+		this.tools[slot].setCount(1);
 		this.syncTools();
 		return true;
 	}

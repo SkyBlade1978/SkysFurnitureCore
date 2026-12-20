@@ -61,13 +61,13 @@ public final class GuiBulkBarrel extends GuiContainer {
 
 	@Override
 	protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-		this.fontRendererObj.drawString(I18n.format(this.menu.getTitleKey()), 11, 10, TEXT_COLOR);
+		this.fontRenderer.drawString(I18n.format(this.menu.getTitleKey()), 11, 10, TEXT_COLOR);
 		ItemStack stack = this.menu.getSlot(0).getStack();
 		if (stack != null) {
-			this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(stack.getDisplayName(), 170),
+			this.fontRenderer.drawString(this.fontRenderer.trimStringToWidth(stack.getDisplayName(), 170),
 				36, 27, TEXT_COLOR);
 		}
 
-		this.fontRendererObj.drawString(this.menu.getCount() + " / " + this.menu.getCapacity(), 36, 39, TEXT_COLOR);
+		this.fontRenderer.drawString(this.menu.getCount() + " / " + this.menu.getCapacity(), 36, 39, TEXT_COLOR);
 	}
 }

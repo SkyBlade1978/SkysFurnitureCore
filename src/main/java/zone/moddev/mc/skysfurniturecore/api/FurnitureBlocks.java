@@ -130,7 +130,7 @@ public final class FurnitureBlocks {
 
 	private static <T extends Block> T identify(T block, ResourceLocation id, CreativeTabs tab) {
 		block.setRegistryName(id);
-		block.setUnlocalizedName(id.getResourceDomain() + "." + id.getResourcePath());
+		block.setTranslationKey(id.getNamespace() + "." + id.getPath());
 		block.setCreativeTab(tab);
 		return block;
 	}

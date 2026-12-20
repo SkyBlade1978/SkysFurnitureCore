@@ -26,7 +26,7 @@ public final class SurfaceLights {
 	 * @return emitted level, or zero for other items
 	 */
 	public static int getLight(ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0) return 0;
+		if (stack == null || stack.getCount() <= 0) return 0;
 
 		if (stack.getItem() == Items.LAVA_BUCKET) {
 			return Blocks.LAVA.getDefaultState().getLightValue();

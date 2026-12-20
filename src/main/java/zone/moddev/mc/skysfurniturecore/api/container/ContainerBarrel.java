@@ -76,7 +76,7 @@ public class ContainerBarrel extends BarrelContainer {
 		}
 
 		for (int i = 0; i < this.listeners.size(); i++) {
-			this.listeners.get(i).sendProgressBarUpdate(this, field, value);
+			this.listeners.get(i).sendWindowProperty(this, field, value);
 		}
 	}
 

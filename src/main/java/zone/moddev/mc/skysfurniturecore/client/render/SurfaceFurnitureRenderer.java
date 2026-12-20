@@ -33,7 +33,7 @@ public final class SurfaceFurnitureRenderer<T extends TileEntity & SurfaceSettin
 	public SurfaceFurnitureRenderer(double surfaceY) { this.surfaceY = surfaceY; }
 
 	@Override
-	public void renderTileEntityAt(T tile, double x, double y, double z, float partialTicks, int destroyStage) {
+	public void render(T tile, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
 		SurfaceSetting setting = tile.getSurfaceSetting();
 		double height = Double.isNaN(this.surfaceY) ? tile.getSurfaceHeight() : this.surfaceY;
 		if (tile instanceof TableTile) {

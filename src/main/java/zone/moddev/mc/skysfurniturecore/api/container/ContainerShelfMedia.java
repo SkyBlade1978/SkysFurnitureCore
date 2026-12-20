@@ -59,7 +59,8 @@ public final class ContainerShelfMedia extends Container {
 		InventoryBasic display = new InventoryBasic("shelvingMedia", false, capacity);
 		for (int index = 0; index < capacity; index++) {
 			if (this.level != null) {
-				display.setInventorySlotContents(index, this.level.copyMediaItem(index));
+				ItemStack item = this.level.copyMediaItem(index);
+				if (item != null) display.setInventorySlotContents(index, item);
 			}
 			this.addSlotToContainer(new Slot(display, index, 11, FIRST_ROW_Y + ROW_HEIGHT * index));
 		}
@@ -97,7 +98,7 @@ public final class ContainerShelfMedia extends Container {
 
 	@Override
 	public ItemStack slotClick(int index, int mouseButton, ClickType click, EntityPlayer player) {
-		return null;
+		return ItemStack.EMPTY;
 	}
 
 	@Override
@@ -128,7 +129,7 @@ public final class ContainerShelfMedia extends Container {
 			((EntityPlayerMP)player).connection.sendPacket(new SPacketSetSlot(PLAYER_INVENTORY_WINDOW, inventorySlot, selected));
 		}
 
-		row.putStack(null);
+		row.putStack(ItemStack.EMPTY);
 		this.mediaRevision = this.level.getMediaRevision();
 		this.level.markSurfaceSettingChanged();
 		return true;

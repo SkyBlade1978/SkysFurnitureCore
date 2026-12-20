@@ -1,5 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.seating;
 
+import net.minecraft.util.EnumHand;
 import java.util.List;
 
 import net.minecraft.block.material.Material;
@@ -9,7 +10,6 @@ import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -49,8 +49,8 @@ public abstract class ConnectedBenchBlock extends ChairBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
-		IBlockState stateForPlacement =  super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer, stack)
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
+		IBlockState stateForPlacement =  super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer, hand)
 				.withProperty(FACING, placer.getHorizontalFacing())
 				.withProperty(TYPE, BenchType.SINGLE);
 
@@ -60,7 +60,7 @@ public abstract class ConnectedBenchBlock extends ChairBlock {
 			if (benchAxis != null) {
 				IBlockState blockStateToJoinTo = world.getBlockState(pos.offset(benchAxis));
 
-				if (blockStateToJoinTo.getBlock().getUnlocalizedName().equals(stateForPlacement.getBlock().getUnlocalizedName())) {
+				if (blockStateToJoinTo.getBlock().getTranslationKey().equals(stateForPlacement.getBlock().getTranslationKey())) {
 					EnumFacing benchFacing = getBenchToJoinToFacing(benchAxis, world, pos);
 
 					boolean defaultFacing = true;
@@ -129,7 +129,7 @@ public abstract class ConnectedBenchBlock extends ChairBlock {
 
 		if (isBenchPiece(currentlyInspectedBenchType)) {
 			EnumFacing blockFacing = Swivel.Rotate(getBenchDirection(currentlyInspectedBenchState), Rotation.Ninty ) ;
-			String blockName = currentlyInspectedBenchState.getBlock().getUnlocalizedName();
+			String blockName = currentlyInspectedBenchState.getBlock().getTranslationKey();
 			currentlyInspectedBlockName = blockName;
 
 			while (isBenchPieceOnAxis(currentlyInspectedBenchType, direction, blockFacing, blockName, currentlyInspectedBlockName)) {
@@ -137,7 +137,7 @@ public abstract class ConnectedBenchBlock extends ChairBlock {
 
 				currentlyInspectedBenchState = world.getBlockState(pos.offset(direction, offset + 1));
 				currentlyInspectedBenchType = getBenchType(currentlyInspectedBenchState);
-				currentlyInspectedBlockName = currentlyInspectedBenchState.getBlock().getUnlocalizedName();
+				currentlyInspectedBlockName = currentlyInspectedBenchState.getBlock().getTranslationKey();
 
 				if (isBenchPiece(currentlyInspectedBenchType))
 					blockFacing = Swivel.Rotate(getBenchDirection(currentlyInspectedBenchState), Rotation.Ninty ) ;
@@ -331,7 +331,7 @@ public abstract class ConnectedBenchBlock extends ChairBlock {
 
 		return this.getDefaultState()
 				.withProperty(TYPE, benchType)
-				.withProperty(FACING, EnumFacing.getHorizontal(meta));
+				.withProperty(FACING, EnumFacing.byHorizontalIndex(meta));
 	}
 
 	@Override
@@ -352,8 +352,8 @@ public abstract class ConnectedBenchBlock extends ChairBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block neighbor) {
-		super.neighborChanged(state, world, pos, neighbor);
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block neighbor, BlockPos fromPos) {
+		super.neighborChanged(state, world, pos, neighbor, fromPos);
 		this.refreshConnections(world, pos);
 	}
 

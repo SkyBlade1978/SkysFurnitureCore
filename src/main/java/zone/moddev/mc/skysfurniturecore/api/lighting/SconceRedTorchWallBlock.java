@@ -70,8 +70,9 @@ public abstract class SconceRedTorchWallBlock extends WallRemovableLightMountBlo
 	}
 
 	@Override
-	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX,
+	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX,
 			float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 		if (this.tryUseItem(worldIn, pos, state, playerIn, heldItem)) {
 			return true;
 		}
@@ -84,7 +85,7 @@ public abstract class SconceRedTorchWallBlock extends WallRemovableLightMountBlo
 			return true;
 		}
 
-		return super.onBlockActivated(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
+		return super.onBlockActivated(worldIn, pos, state, playerIn, hand, side, hitX, hitY, hitZ);
 	}
 
 	@Override
@@ -104,8 +105,8 @@ public abstract class SconceRedTorchWallBlock extends WallRemovableLightMountBlo
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
-		super.neighborChanged(state, worldIn, pos, blockIn);
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+		super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
 
 		if (worldIn.getBlockState(pos).getBlock() != this) {
 			return;
@@ -222,7 +223,7 @@ public abstract class SconceRedTorchWallBlock extends WallRemovableLightMountBlo
 	 */
 	protected void notifyNeighbors(World worldIn, BlockPos pos) {
 		for (EnumFacing direction : EnumFacing.values()) {
-			worldIn.notifyNeighborsOfStateChange(pos.offset(direction), this);
+			worldIn.notifyNeighborsOfStateChange(pos.offset(direction), this, true);
 		}
 	}
 

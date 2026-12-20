@@ -115,8 +115,9 @@ public class SurfaceDisplayBlocker extends Block {
 	public static boolean interact(World world, BlockPos pos, SurfaceSettingHost host, EntityPlayer player,
 			EnumHand hand, ItemStack held, float hitX, float hitZ) {
 		if (host == null) return false;
+		if (held == null) held = ItemStack.EMPTY;
 		SurfaceSetting setting = host.getSurfaceSetting();
-		if (held != null && held.stackSize > 0 && !setting.hasAnyItem()) {
+		if (!held.isEmpty() && !setting.hasAnyItem()) {
 			if (!hasRoom(world, pos)) return true;
 			if (!world.isRemote && !sharesDisplaySpace(world, pos)
 					&& world.getBlockState(pos.up()).getBlock() != reservationFor(world, pos)
@@ -172,12 +173,12 @@ public class SurfaceDisplayBlocker extends Block {
 		double yaw = Math.toRadians(player.rotationYaw);
 		double pitch = Math.toRadians(player.rotationPitch);
 		double horizontalReach = 6.0D * Math.cos(pitch);
-		Vec3d end = eye.addVector(-Math.sin(yaw) * horizontalReach,
+		Vec3d end = eye.add(-Math.sin(yaw) * horizontalReach,
 			-Math.sin(pitch) * 6.0D, Math.cos(yaw) * horizontalReach);
 		RayTraceResult hit = this.collisionRayTrace(state, world, pos, eye, end);
 		Slot target = hit != null
-			? setting.findTarget((float)(hit.hitVec.xCoord - pos.getX() - host.getSurfaceOffsetX()),
-				(float)(hit.hitVec.zCoord - pos.getZ() - host.getSurfaceOffsetZ())) : null;
+			? setting.findTarget((float)(hit.hitVec.x - pos.getX() - host.getSurfaceOffsetX()),
+				(float)(hit.hitVec.z - pos.getZ() - host.getSurfaceOffsetZ())) : null;
 		if (target == null && setting.getItemCount() == 1) {
 			for (Slot slot : Slot.values()) {
 				if (setting.getItem(slot) != null) target = slot;
@@ -222,7 +223,7 @@ public class SurfaceDisplayBlocker extends Block {
 	}
 
 	@Override
-	public EnumPushReaction getMobilityFlag(IBlockState state) {
+	public EnumPushReaction getPushReaction(IBlockState state) {
 		return EnumPushReaction.BLOCK;
 	}
 
@@ -232,7 +233,7 @@ public class SurfaceDisplayBlocker extends Block {
 	}
 
 	@Override
-	public AxisAlignedBB getCollisionBoundingBox(IBlockState state, World world, BlockPos pos) {
+	public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
 		return NULL_AABB;
 	}
 
@@ -281,7 +282,7 @@ public class SurfaceDisplayBlocker extends Block {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block) {
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos fromPos) {
 		if (world.isRemote) return;
 		SurfaceSettingHost host = this.getHost(world, pos);
 		if (host == null || !host.getSurfaceSetting().hasAnyItem()) release(world, pos.down());
@@ -289,7 +290,8 @@ public class SurfaceDisplayBlocker extends Block {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		if (player.isSneaking()) return false;
 		BlockPos owner = pos.down();
 		boolean handled = interact(world, owner, this.getHost(world, pos), player, hand, held, hitX, hitZ);
@@ -313,7 +315,7 @@ public class SurfaceDisplayBlocker extends Block {
 
 	private static SurfaceDisplayBlocker reservationFor(IBlockAccess world, BlockPos pos) {
 		ResourceLocation owner = world.getBlockState(pos).getBlock().getRegistryName();
-		return owner == null ? null : RESERVATIONS.get(owner.getResourceDomain());
+		return owner == null ? null : RESERVATIONS.get(owner.getNamespace());
 	}
 
 	private static boolean sharesDisplaySpace(IBlockAccess world, BlockPos pos) {

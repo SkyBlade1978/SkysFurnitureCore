@@ -109,7 +109,7 @@ public abstract class ConnectedRackBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		if (side == EnumFacing.UP && this.canStandingRackStay(world, pos, EnumFacing.NORTH)) {
 			EnumFacing facing = placer != null ? placer.getHorizontalFacing().getOpposite() : EnumFacing.NORTH;
 
@@ -141,7 +141,7 @@ public abstract class ConnectedRackBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
 		if (!this.canRackStay(worldIn, pos, state)) {
 			if (!worldIn.isRemote) {
 				this.dropBlockAsItem(worldIn, pos, state, 0);
@@ -217,14 +217,14 @@ public abstract class ConnectedRackBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox,
-			List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
+			List<AxisAlignedBB> collidingBoxes, Entity entityIn, boolean isActualState) {
 		super.addCollisionBoxToList(pos, entityBox, collidingBoxes, this.getBoundingBox(state, worldIn, pos));
 	}
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
 		return this.getDefaultState()
-			.withProperty(FACING, EnumFacing.getHorizontal(meta & 3))
+			.withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3))
 			.withProperty(CONNECTIONS, Integer.valueOf(0))
 			.withProperty(DATA, Boolean.valueOf((meta & 4) != 0))
 			.withProperty(STANDING, Boolean.valueOf((meta & 8) != 0));
@@ -316,10 +316,10 @@ public abstract class ConnectedRackBlock extends HorizontalFurnitureBlock {
 			(soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
 
 		if (!playerIn.capabilities.isCreativeMode) {
-			heldItem.stackSize--;
+			heldItem.shrink(1);
 
-			if (heldItem.stackSize <= 0) {
-				playerIn.setHeldItem(hand, null);
+			if (heldItem.getCount() <= 0) {
+				playerIn.setHeldItem(hand, ItemStack.EMPTY);
 			}
 		}
 
@@ -335,8 +335,8 @@ public abstract class ConnectedRackBlock extends HorizontalFurnitureBlock {
 	 */
 	protected double getLocalX(EnumFacing facing, float hitX, float hitZ) {
 		EnumFacing right = this.rotateClockwise(facing);
-		return 0.5D + (hitX - 0.5D) * right.getFrontOffsetX()
-			+ (hitZ - 0.5D) * right.getFrontOffsetZ();
+		return 0.5D + (hitX - 0.5D) * right.getXOffset()
+			+ (hitZ - 0.5D) * right.getZOffset();
 	}
 
 	private boolean canRackStay(IBlockAccess worldIn, BlockPos pos, IBlockState state) {
@@ -431,7 +431,7 @@ public abstract class ConnectedRackBlock extends HorizontalFurnitureBlock {
 	 * @return whether it is a compatible rack
 	 */
 	protected boolean isRackItem(ItemStack heldItem) {
-		return heldItem != null && heldItem.stackSize > 0
+		return !heldItem.isEmpty()
 			&& heldItem.getItem() instanceof ItemBlock
 			&& this.isRackFamily(((ItemBlock)heldItem.getItem()).getBlock());
 	}

@@ -1,5 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.block;
 
+import net.minecraft.util.NonNullList;
 import java.util.List;
 
 import zone.moddev.mc.skysfurniturecore.api.seating.HorizontalFurnitureBlock;
@@ -19,7 +20,6 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumDyeColor;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
@@ -108,7 +108,8 @@ public abstract class FlowerContainerBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
+		ItemStack stack = placer.getHeldItem(hand);
 		return this.getStateFromMeta(stack == null ? meta : stack.getMetadata());
 	}
 
@@ -123,7 +124,7 @@ public abstract class FlowerContainerBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
 		if (!this.hasTopSupport(worldIn, pos)) {
 			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
@@ -146,7 +147,8 @@ public abstract class FlowerContainerBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
-			EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 		if (playerIn.isSneaking()) {
 			return false;
 		}
@@ -160,7 +162,7 @@ public abstract class FlowerContainerBlock extends HorizontalFurnitureBlock {
 		FlowerContainerTile vase = (FlowerContainerTile)tileEntity;
 
 		if (vase.hasPlant()) {
-			if (heldItem != null && heldItem.stackSize > 0
+			if (!heldItem.isEmpty()
 					&& !VasePlantHelper.isSamePlant(vase.getPlant(), heldItem)) {
 				return false;
 			}
@@ -180,10 +182,10 @@ public abstract class FlowerContainerBlock extends HorizontalFurnitureBlock {
 			vase.setPlant(VasePlantHelper.copyOne(heldItem));
 
 			if (!playerIn.capabilities.isCreativeMode) {
-				heldItem.stackSize--;
+				heldItem.shrink(1);
 
-				if (heldItem.stackSize <= 0) {
-					playerIn.setHeldItem(hand, null);
+				if (heldItem.getCount() <= 0) {
+					playerIn.setHeldItem(hand, ItemStack.EMPTY);
 				}
 			}
 		}
@@ -198,7 +200,7 @@ public abstract class FlowerContainerBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox,
-			List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
+			List<AxisAlignedBB> collidingBoxes, Entity entityIn, boolean isActualState) {
 		addCollisionBoxToList(pos, entityBox, collidingBoxes, this.getFlowerContainerDefinition().getBounds());
 	}
 
@@ -215,7 +217,7 @@ public abstract class FlowerContainerBlock extends HorizontalFurnitureBlock {
 		if (tileEntity instanceof FlowerContainerTile) {
 			ItemStack plant = ((FlowerContainerTile)tileEntity).getPlant();
 
-			if (plant != null && plant.stackSize > 0) {
+			if (plant != null && plant.getCount() > 0) {
 				drops.add(plant.copy());
 			}
 		}
@@ -224,8 +226,8 @@ public abstract class FlowerContainerBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
-		for (int variant = 0; variant < this.getVariantCount(); variant++) list.add(new ItemStack(item, 1, variant));
+	public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> list) {
+		for (int variant = 0; variant < this.getVariantCount(); variant++) list.add(new ItemStack(this, 1, variant));
 	}
 
 	/**
@@ -261,7 +263,7 @@ public abstract class FlowerContainerBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public BlockRenderLayer getBlockLayer() {
+	public BlockRenderLayer getRenderLayer() {
 		return BlockRenderLayer.CUTOUT;
 	}
 
@@ -285,7 +287,7 @@ public abstract class FlowerContainerBlock extends HorizontalFurnitureBlock {
 	}
 
 	private void returnItem(World worldIn, BlockPos pos, EntityPlayer playerIn, ItemStack itemStack) {
-		if (itemStack == null || itemStack.stackSize <= 0) {
+		if (itemStack == null || itemStack.getCount() <= 0) {
 			return;
 		}
 

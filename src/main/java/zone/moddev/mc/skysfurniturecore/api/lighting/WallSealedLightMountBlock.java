@@ -56,7 +56,7 @@ public abstract class WallSealedLightMountBlock extends WallRemovableLightMountB
 	}
 
 	@Override
-	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity) {
+	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity, boolean isActualState) {
 		for (AxisAlignedBB box : this.getLightDefinition().getGeometry().get(state.getValue(HorizontalFurnitureBlock.FACING)).collision) {
 			addCollisionBoxToList(pos, filter, boxes, box);
 		}
@@ -80,8 +80,9 @@ public abstract class WallSealedLightMountBlock extends WallRemovableLightMountB
 	}
 
 	@Override
-	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX,
+	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX,
 			float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 		if (this.tryUseItem(worldIn, pos, state, playerIn, heldItem)) {
 			return true;
 		}
@@ -90,7 +91,7 @@ public abstract class WallSealedLightMountBlock extends WallRemovableLightMountB
 			return true;
 		}
 
-		if (heldItem != null && heldItem.stackSize > 0 && isBlockedInteractionItem(heldItem)) {
+		if (!heldItem.isEmpty() && isBlockedInteractionItem(heldItem)) {
 			return true;
 		}
 

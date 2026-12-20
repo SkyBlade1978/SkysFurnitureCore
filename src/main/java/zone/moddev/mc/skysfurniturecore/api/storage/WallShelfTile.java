@@ -55,12 +55,12 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 
 	@Override
 	public double getSurfaceOffsetX() {
-		return -this.getShelfFacing().getFrontOffsetX() * this.definition.getDisplayOffset();
+		return -this.getShelfFacing().getXOffset() * this.definition.getDisplayOffset();
 	}
 
 	@Override
 	public double getSurfaceOffsetZ() {
-		return -this.getShelfFacing().getFrontOffsetZ() * this.definition.getDisplayOffset();
+		return -this.getShelfFacing().getZOffset() * this.definition.getDisplayOffset();
 	}
 
 	@Override
@@ -145,7 +145,7 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 		for (int i = this.embeddedItems.length - 1; i >= 0; i--) {
 			ItemStack itemStack = this.embeddedItems[i];
 
-			if (itemStack != null && itemStack.stackSize > 0) {
+			if (itemStack != null && itemStack.getCount() > 0) {
 				return itemStack;
 			}
 		}
@@ -159,7 +159,7 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 	 */
 	public ItemStack getFirstEmbeddedItem() {
 		for (ItemStack itemStack : this.embeddedItems) {
-			if (itemStack != null && itemStack.stackSize > 0) {
+			if (itemStack != null && itemStack.getCount() > 0) {
 				return itemStack;
 			}
 		}
@@ -175,7 +175,7 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 		List<ItemStack> items = new ArrayList<>();
 
 		for (ItemStack itemStack : this.embeddedItems) {
-			if (itemStack != null && itemStack.stackSize > 0) {
+			if (itemStack != null && itemStack.getCount() > 0) {
 				items.add(itemStack.copy());
 			}
 		}
@@ -243,7 +243,7 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 	 * @return whether insertion succeeded
 	 */
 	public boolean addEmbeddedContent(ShelfContentKind kind, ItemStack itemStack) {
-		if (!this.canAddEmbeddedContent(kind) || itemStack == null || itemStack.stackSize <= 0) {
+		if (!this.canAddEmbeddedContent(kind) || itemStack == null || itemStack.getCount() <= 0) {
 			return false;
 		}
 
@@ -262,7 +262,7 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 		}
 
 		ItemStack storedStack = itemStack.copy();
-		storedStack.stackSize = 1;
+		storedStack.setCount(1);
 		this.embeddedItems[this.getEmbeddedCount()] = storedStack;
 		this.markForUpdate(oldLight != this.getEmbeddedLightLevel());
 		return true;
@@ -278,7 +278,7 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 		for (int i = this.embeddedItems.length - 1; i >= 0; i--) {
 			ItemStack itemStack = this.embeddedItems[i];
 
-			if (itemStack != null && itemStack.stackSize > 0) {
+			if (itemStack != null && itemStack.getCount() > 0) {
 				this.embeddedItems[i] = null;
 
 				if (this.getEmbeddedCount() == 0) {
@@ -304,7 +304,7 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 		for (int i = 0; i < this.embeddedItems.length; i++) {
 			ItemStack itemStack = this.embeddedItems[i];
 
-			if (itemStack != null && itemStack.stackSize > 0) {
+			if (itemStack != null && itemStack.getCount() > 0) {
 				drops.add(itemStack);
 				this.embeddedItems[i] = null;
 			}
@@ -387,7 +387,7 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 				int slot = itemTag.getByte("Slot") & 255;
 
 				if (slot >= 0 && slot < this.embeddedItems.length) {
-					this.embeddedItems[slot] = ItemStack.loadItemStackFromNBT(itemTag);
+					this.embeddedItems[slot] = new ItemStack(itemTag);
 				}
 			}
 
@@ -415,7 +415,7 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 			for (int i = 0; i < this.embeddedItems.length; i++) {
 				ItemStack itemStack = this.embeddedItems[i];
 
-				if (itemStack != null && itemStack.stackSize > 0) {
+				if (itemStack != null && itemStack.getCount() > 0) {
 					NBTTagCompound itemTag = new NBTTagCompound();
 					itemTag.setByte("Slot", (byte) i);
 					itemStack.writeToNBT(itemTag);
@@ -465,7 +465,7 @@ public abstract class WallShelfTile extends DisplayStorageTile implements Surfac
 		int count = 0;
 
 		for (ItemStack itemStack : this.embeddedItems) {
-			if (itemStack != null && itemStack.stackSize > 0) {
+			if (itemStack != null && itemStack.getCount() > 0) {
 				count++;
 			}
 		}

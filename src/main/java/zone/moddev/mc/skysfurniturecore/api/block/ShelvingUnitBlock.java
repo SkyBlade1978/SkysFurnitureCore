@@ -135,13 +135,14 @@ public abstract class ShelvingUnitBlock extends ConnectedRackBlock {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		if (this.isRackItem(held)) {
 			return this.tryPlaceRackFromRackClick(world, pos, state, player, hand, held, side, hitX, hitY, hitZ);
 		}
 
 		int levelIndex = this.getShelvingDefinition().levelAt(hitY);
-		if (held != null && held.getItem() == Items.SIGN) {
+		if (!held.isEmpty() && held.getItem() == Items.SIGN) {
 			this.openLabel(world, pos, player, hand, levelIndex);
 			return true;
 		}
@@ -150,7 +151,7 @@ public abstract class ShelvingUnitBlock extends ConnectedRackBlock {
 			return false;
 		}
 
-		boolean hasItem = held != null && held.stackSize > 0;
+		boolean hasItem = !held.isEmpty();
 		ShelvingUnitTile tile = this.getRackTile(world, pos, ShelvingUnitTile.class);
 
 		if (tile == null) {
@@ -159,7 +160,7 @@ public abstract class ShelvingUnitBlock extends ConnectedRackBlock {
 
 		ShelfLevel level = tile.getLevel(levelIndex);
 		if (!hasItem && level.getLabelSign() != null && this.getLabelBounds(state, levelIndex)
-				.expand(0.001D, 0.001D, 0.001D).isVecInside(new Vec3d(hitX, hitY, hitZ))) {
+				.grow(0.001D, 0.001D, 0.001D).contains(new Vec3d(hitX, hitY, hitZ))) {
 			this.openLabel(world, pos, player, hand, levelIndex);
 			return true;
 		}
@@ -191,8 +192,8 @@ public abstract class ShelvingUnitBlock extends ConnectedRackBlock {
 			|| SurfaceContentRegistry.describe(held).getShelfLayout() != ShelfLayout.NONE;
 		if (level.getMediaCount() > 0 || (structuredItem && !hasSurfaceItems)) {
 			if (!world.isRemote && level.addMedia(held)) {
-				if (!player.capabilities.isCreativeMode && --held.stackSize <= 0) {
-					player.setHeldItem(hand, null);
+				if (!player.capabilities.isCreativeMode) {
+			held.shrink(1);
 				}
 				level.markSurfaceSettingChanged();
 			}
@@ -240,7 +241,7 @@ public abstract class ShelvingUnitBlock extends ConnectedRackBlock {
 	 * @return whether the label was written
 	 */
 	public boolean writeLabel(World world, BlockPos pos, int levelIndex, ItemStack sign, String text) {
-		if (world.isRemote || sign == null || sign.getItem() != Items.SIGN || sign.stackSize < 1) {
+		if (world.isRemote || sign == null || sign.getItem() != Items.SIGN || sign.getCount() < 1) {
 			return false;
 		}
 
@@ -325,7 +326,7 @@ public abstract class ShelvingUnitBlock extends ConnectedRackBlock {
 
 	@Override
 	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter,
-			List<AxisAlignedBB> boxes, Entity entity) {
+			List<AxisAlignedBB> boxes, Entity entity, boolean isActualState) {
 		for (AxisAlignedBB board : this.getBoards(state, world, pos)) {
 			addCollisionBoxToList(pos, filter, boxes, board);
 		}

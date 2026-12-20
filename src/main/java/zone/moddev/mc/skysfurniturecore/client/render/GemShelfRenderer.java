@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.VertexBuffer;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -49,7 +49,7 @@ final class GemShelfRenderer {
 
 		for (Item item : Item.REGISTRY) {
 			ResourceLocation name = item.getRegistryName();
-			if (name != null && "basegems".equals(name.getResourceDomain())
+			if (name != null && "basegems".equals(name.getNamespace())
 					&& MaterialShelfDisplay.find(new ItemStack(item)) == MaterialShelfDisplay.GEM) {
 				this.palettes.put(name, paletteFromSprite(name));
 			}
@@ -57,7 +57,7 @@ final class GemShelfRenderer {
 	}
 
 	private static int[] paletteFromSprite(ResourceLocation name) {
-		ResourceLocation path = new ResourceLocation(name.getResourceDomain(), "textures/items/" + name.getResourcePath() + ".png");
+		ResourceLocation path = new ResourceLocation(name.getNamespace(), "textures/items/" + name.getPath() + ".png");
 		try (IResource resource = Minecraft.getMinecraft().getResourceManager().getResource(path)) {
 			BufferedImage sprite = TextureUtil.readBufferedImage(resource.getInputStream());
 			int[] pixels = sprite.getRGB(0, 0, sprite.getWidth(), sprite.getHeight(), null, 0, sprite.getWidth());
@@ -79,7 +79,7 @@ final class GemShelfRenderer {
 	void render(ItemStack stack, Placement placement, float light) {
 		ResourceLocation name = stack.getItem().getRegistryName();
 		int[] palette = this.palettes.getOrDefault(name, DEFAULT_PALETTE);
-		String material = name.getResourcePath();
+		String material = name.getPath();
 		material = material.substring(0, material.indexOf('_'));
 		Cut cut = Cut.forMaterial(material);
 
@@ -106,7 +106,7 @@ final class GemShelfRenderer {
 		Vec3d[] crown = cut.crown;
 
 		Tessellator tessellator = Tessellator.getInstance();
-		VertexBuffer buffer = tessellator.getBuffer();
+		BufferBuilder buffer = tessellator.getBuffer();
 		buffer.begin(GL11.GL_TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
 		for (int side = 0; side < girdle.length; side++) {
 			int next = (side + 1) % girdle.length;
@@ -136,13 +136,13 @@ final class GemShelfRenderer {
 		return (int)Math.round(start + ((to >> shift & 255) - start) * weight);
 	}
 
-	private static void triangle(VertexBuffer buffer, Vec3d first, Vec3d second, Vec3d third, int colour, float light) {
+	private static void triangle(BufferBuilder buffer, Vec3d first, Vec3d second, Vec3d third, int colour, float light) {
 		int red = (int)((colour >> 16 & 255) * light);
 		int green = (int)((colour >> 8 & 255) * light);
 		int blue = (int)((colour & 255) * light);
-		buffer.pos(first.xCoord, first.yCoord, first.zCoord).color(red, green, blue, 255).endVertex();
-		buffer.pos(second.xCoord, second.yCoord, second.zCoord).color(red, green, blue, 255).endVertex();
-		buffer.pos(third.xCoord, third.yCoord, third.zCoord).color(red, green, blue, 255).endVertex();
+		buffer.pos(first.x, first.y, first.z).color(red, green, blue, 255).endVertex();
+		buffer.pos(second.x, second.y, second.z).color(red, green, blue, 255).endVertex();
+		buffer.pos(third.x, third.y, third.z).color(red, green, blue, 255).endVertex();
 	}
 
 	private enum Cut {

@@ -1,7 +1,7 @@
 package zone.moddev.mc.skysfurniturecore.api.recipe;
 
+import net.minecraftforge.registries.IForgeRegistryEntry;
 import net.minecraft.block.Block;
-import net.minecraft.init.Items;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.Item;
@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 /**
  * Converts a side-lying barrel back to its upright counterpart, retaining item NBT and returning two sticks.
  */
-public class UprightBarrelRecipe implements IRecipe {
+public class UprightBarrelRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
 
 	private final Block sideBarrel;
 	private final Block barrel;
@@ -38,7 +38,7 @@ public class UprightBarrelRecipe implements IRecipe {
 		ItemStack sideBarrelStack = this.findSideBarrelStack(inv);
 
 		if (sideBarrelStack == null) {
-			return null;
+			return ItemStack.EMPTY;
 		}
 
 		ItemStack result = new ItemStack(this.barrel, 1);
@@ -49,34 +49,13 @@ public class UprightBarrelRecipe implements IRecipe {
 	}
 
 	@Override
-	public int getRecipeSize() {
-		return 1;
+	public boolean canFit(int width, int height) {
+		return width * height >= 1;
 	}
 
 	@Override
 	public ItemStack getRecipeOutput() {
 		return this.output;
-	}
-
-	@Override
-	public ItemStack[] getRemainingItems(InventoryCrafting inv) {
-		ItemStack[] remaining = new ItemStack[inv.getSizeInventory()];
-
-		for (int i = 0; i < remaining.length; i++) {
-			ItemStack stack = inv.getStackInSlot(i);
-
-			if (stack == null) {
-				continue;
-			}
-
-			if (stack.getItem().hasContainerItem(stack)) {
-				remaining[i] = stack.getItem().getContainerItem(stack);
-			} else if (stack.getItem() == Item.getItemFromBlock(this.sideBarrel)) {
-				remaining[i] = new ItemStack(Items.STICK, 2);
-			}
-		}
-
-		return remaining;
 	}
 
 	private ItemStack findSideBarrelStack(InventoryCrafting inv) {
@@ -85,7 +64,7 @@ public class UprightBarrelRecipe implements IRecipe {
 		for (int i = 0; i < inv.getSizeInventory(); i++) {
 			ItemStack stack = inv.getStackInSlot(i);
 
-			if (stack == null || stack.stackSize <= 0) {
+			if (stack == null || stack.getCount() <= 0) {
 				continue;
 			}
 

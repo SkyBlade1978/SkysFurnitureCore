@@ -88,7 +88,7 @@ public final class SurfaceItemHit {
 		double yaw = Math.toRadians(player.rotationYaw);
 		double pitch = Math.toRadians(player.rotationPitch);
 		double horizontalReach = Math.cos(pitch) * 6.0D;
-		Vec3d end = eye.addVector(-Math.sin(yaw) * horizontalReach,
+		Vec3d end = eye.add(-Math.sin(yaw) * horizontalReach,
 			-Math.sin(pitch) * 6.0D, Math.cos(yaw) * horizontalReach);
 
 		return state.collisionRayTrace(world, pos, eye, end);

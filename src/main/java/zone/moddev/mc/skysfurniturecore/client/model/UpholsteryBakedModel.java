@@ -24,7 +24,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.world.World;
-import net.minecraftforge.client.model.IPerspectiveAwareModel;
 import net.minecraftforge.common.property.IExtendedBlockState;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -33,7 +32,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * Client model wrapper selecting upholstery color from tile or item data.
  */
 @SideOnly(Side.CLIENT)
-public final class UpholsteryBakedModel implements IPerspectiveAwareModel {
+public final class UpholsteryBakedModel implements IBakedModel {
 
 	private final Map<UpholsteryColour, IBakedModel> variants;
 	private final IBakedModel fallback;
@@ -82,7 +81,6 @@ public final class UpholsteryBakedModel implements IPerspectiveAwareModel {
 	}
 	@Override public ItemOverrideList getOverrides() { return overrides; }
 	@Override public Pair<? extends IBakedModel, Matrix4f> handlePerspective(TransformType type) {
-		return fallback instanceof IPerspectiveAwareModel
-				? ((IPerspectiveAwareModel)fallback).handlePerspective(type) : Pair.of(this, null);
+		return fallback.handlePerspective(type);
 	}
 }

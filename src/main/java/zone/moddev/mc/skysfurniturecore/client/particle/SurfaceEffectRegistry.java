@@ -108,7 +108,7 @@ public final class SurfaceEffectRegistry {
 		public Vec3d at(LightEffectPosition point) {
 			Vec3d local = point.getOffset(EnumFacing.NORTH);
 			return this.origin
-					.add(new Vec3d(local.xCoord * this.scale, local.yCoord * this.heightScale, local.zCoord * this.scale).rotateYaw((float) Math.toRadians(this.yawDegrees)));
+					.add(new Vec3d(local.x * this.scale, local.y * this.heightScale, local.z * this.scale).rotateYaw((float) Math.toRadians(this.yawDegrees)));
 		}
 	}
 
@@ -135,7 +135,7 @@ public final class SurfaceEffectRegistry {
 	 * @return whether its item has a registered effect
 	 */
 	public static boolean hasEffect(ItemStack stack) {
-		return stack != null && stack.stackSize > 0 && EFFECTS.containsKey(stack.getItem());
+		return stack != null && stack.getCount() > 0 && EFFECTS.containsKey(stack.getItem());
 	}
 
 	static void tick(ItemStack stack, Context context) {

@@ -105,7 +105,7 @@ public abstract class TableBlock extends Block {
 	}
 
 	@Override
-	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		if (!world.isRemote && placer != null) {
 			if (placer.isSneaking() && facing.getAxis().isHorizontal()) {
 				PENDING_SNEAK_PLACEMENT_SIDES.put(placer.getUniqueID(), facing);
@@ -138,7 +138,7 @@ public abstract class TableBlock extends Block {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
 		if (!worldIn.isRemote) {
 			this.updateTableAndNeighbors(worldIn, pos);
 		}
@@ -166,8 +166,9 @@ public abstract class TableBlock extends Block {
 	}
 
 	@Override
-	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY,
+	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY,
 			float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		if (player.isSneaking() || this.isDisplayExcluded(held)) {
 			return false;
 		}
@@ -175,7 +176,7 @@ public abstract class TableBlock extends Block {
 		if (side != EnumFacing.UP && (table == null || table.getSurfaceHeight() >= 1.0D || !table.getSurfaceSetting().hasAnyItem()))
 			return false;
 		if (table == null) {
-			if (held == null || held.stackSize <= 0)
+			if (held.isEmpty())
 				return false;
 			if (!SurfaceDisplayBlocker.hasRoom(world, pos) || world.isRemote)
 				return true;
@@ -291,7 +292,7 @@ public abstract class TableBlock extends Block {
 	}
 
 	@Override
-	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
+	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn, boolean isActualState) {
 		int connections = this.getConnectionMask(worldIn, pos);
 		addCollisionBoxToList(pos, entityBox, collidingBoxes, this.getTopBoundingBox(connections));
 		for (AxisAlignedBB support : this.getTableDefinition().getSupports(connections)) {

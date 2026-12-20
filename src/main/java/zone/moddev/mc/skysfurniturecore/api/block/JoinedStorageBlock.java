@@ -136,7 +136,7 @@ public abstract class JoinedStorageBlock extends StorageBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed) {
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed, BlockPos fromPos) {
 		BlockPos next = partnerPosition(pos, state);
 		if (!world.isRemote && next != null && world.isBlockLoaded(next)
 				&& this.getPartner(world, pos, state) == null) {

@@ -41,7 +41,7 @@ public final class BarrelBulkStorage {
 	 * @return number of items the barrel can hold, or zero when unsupported
 	 */
 	public static int capacityFor(ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0) {
+		if (stack == null || stack.getCount() <= 0) {
 			return 0;
 		}
 
@@ -143,7 +143,7 @@ public final class BarrelBulkStorage {
 			return 0;
 		}
 
-		int amount = Math.min(stack.stackSize, capacity - this.count);
+		int amount = Math.min(stack.getCount(), capacity - this.count);
 		if (!simulate && amount > 0) {
 			if (this.contents == null) {
 				this.contents = ItemHandlerHelper.copyStackWithSize(stack, 1);
@@ -167,7 +167,7 @@ public final class BarrelBulkStorage {
 		ItemStack stack = this.barrel.isBulkBarrel() && (simulate || !this.barrel.getWorld().isRemote)
 			? this.peek(amount) : null;
 		if (stack != null && !simulate) {
-			this.remove(stack.stackSize);
+			this.remove(stack.getCount());
 			this.barrel.markForContentsUpdate();
 		}
 
@@ -191,7 +191,7 @@ public final class BarrelBulkStorage {
 	public ItemStack takeDropStack() {
 		ItemStack drop = this.peek(Integer.MAX_VALUE);
 		if (drop != null) {
-			this.remove(drop.stackSize);
+			this.remove(drop.getCount());
 		}
 
 		return drop;
@@ -203,7 +203,7 @@ public final class BarrelBulkStorage {
 
 	void readFromNBT(NBTTagCompound tag) {
 		NBTTagCompound bulk = tag.getCompoundTag(CONTENTS_TAG);
-		ItemStack stored = ItemStack.loadItemStackFromNBT(bulk.getCompoundTag("Stack"));
+		ItemStack stored = new ItemStack(bulk.getCompoundTag("Stack"));
 		this.count = Math.max(0, Math.min(capacityFor(stored), bulk.getInteger("Amount")));
 		this.contents = this.count == 0 ? null : ItemHandlerHelper.copyStackWithSize(stored, 1);
 		this.revision++;
@@ -229,13 +229,20 @@ public final class BarrelBulkStorage {
 		}
 
 		@Override
+		public int getSlotLimit(int slot) {
+			return 64;
+		}
+
+		@Override
 		public int getSlots() {
 			return 1;
 		}
 
 		@Override
 		public ItemStack getStackInSlot(int slot) {
-			return slot == 0 && barrel.isBulkBarrel() ? peek(Integer.MAX_VALUE) : null;
+			if (slot != 0 || !barrel.isBulkBarrel()) return ItemStack.EMPTY;
+			ItemStack sample = peek(Integer.MAX_VALUE);
+			return sample == null ? ItemStack.EMPTY : sample;
 		}
 
 		@Override
@@ -245,12 +252,14 @@ public final class BarrelBulkStorage {
 			}
 
 			int accepted = deposit(stack, simulate);
-			return accepted == 0 ? stack : ItemHandlerHelper.copyStackWithSize(stack, stack.stackSize - accepted);
+			return accepted == 0 ? stack : ItemHandlerHelper.copyStackWithSize(stack, stack.getCount() - accepted);
 		}
 
 		@Override
 		public ItemStack extractItem(int slot, int amount, boolean simulate) {
-			return slot == 0 && !this.inputPort ? withdraw(amount, simulate) : null;
+			if (slot != 0 || this.inputPort) return ItemStack.EMPTY;
+			ItemStack removed = withdraw(amount, simulate);
+			return removed == null ? ItemStack.EMPTY : removed;
 		}
 	}
 }

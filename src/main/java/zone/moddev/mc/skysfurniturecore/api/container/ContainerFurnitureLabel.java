@@ -87,8 +87,8 @@ public class ContainerFurnitureLabel extends Container {
 			return false;
 		}
 
-		if (fitted == null && !player.capabilities.isCreativeMode && --held.stackSize == 0) {
-			player.setHeldItem(this.hand, null);
+		if (fitted == null && !player.capabilities.isCreativeMode) {
+			held.shrink(1);
 		}
 
 		return true;

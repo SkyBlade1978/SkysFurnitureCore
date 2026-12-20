@@ -61,7 +61,7 @@ public final class BarrelRecipe {
 
 	boolean matches(FluidStack fluid, ItemStack solid) {
 		return this.matchesFluid(fluid)
-			&& (this.ingredient == null ? solid == null : this.acceptsIngredient(fluid, solid) && solid.stackSize >= this.ingredient.stackSize);
+			&& (this.ingredient == null ? solid == null : this.acceptsIngredient(fluid, solid) && solid.getCount() >= this.ingredient.getCount());
 	}
 
 	boolean acceptsIngredient(FluidStack fluid, ItemStack solid) {
@@ -74,7 +74,7 @@ public final class BarrelRecipe {
 	}
 
 	int fluidCost() { return this.liquid.amount; }
-	int itemCost() { return this.ingredient == null ? 0 : this.ingredient.stackSize; }
+	int itemCost() { return this.ingredient == null ? 0 : this.ingredient.getCount(); }
 	FluidStack fluidResult() { return this.fluidResult == null ? null : this.fluidResult.copy(); }
 	ItemStack itemResult() { return copy(this.itemResult); }
 
@@ -83,7 +83,7 @@ public final class BarrelRecipe {
 	}
 
 	private static boolean valid(ItemStack stack) {
-		return stack == null || (stack.stackSize > 0 && stack.stackSize <= stack.getMaxStackSize());
+		return stack == null || (stack.getCount() > 0 && stack.getCount() <= stack.getMaxStackSize());
 	}
 
 	private static ItemStack copy(ItemStack stack) {

@@ -101,7 +101,7 @@ out of common initialization.
 
 ## Item ownership and simulation
 
-Minecraft 1.10 uses null for many empty stacks. Validate a stack before reading
+Minecraft 1.12 uses null for many empty stacks. Validate a stack before reading
 its item or NBT, and preserve metadata, damage, names and tags when copying it.
 
 Read each method's contract before editing a returned stack. Some getters

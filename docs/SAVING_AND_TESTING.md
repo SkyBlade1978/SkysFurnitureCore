@@ -23,7 +23,7 @@ not automatically a migration. Numeric block assignments can vary between
 worlds; compare saved registry mappings as well as registry names and state
 meaning when testing an old world.
 
-In Minecraft 1.10, preserve packed metadata and block-ID efficiency. A refactor
+In Minecraft 1.12, preserve packed metadata and block-ID efficiency. A refactor
 must not replace a colour-in-NBT or part-in-metadata format with a separately
 registered block for every variation. Do not rename saved keys to match a new
 Java member unless a tested loader or fixer reads the previous format.
@@ -32,7 +32,7 @@ Java member unless a tested loader or fixer reads the previous format.
 
 Defer block-dependent tile initialization with `LoadedBlockActions.enqueue`.
 Its callback runs at world-tick END for loaded positions. Querying even a tile's
-own block state inside `onLoad` can recurse into chunk loading on 1.10.
+own block state inside `onLoad` can recurse into chunk loading on 1.12.
 
 Keep unresolved saved items and processing payloads recoverable when an addon
 is absent. Do not interpret an unknown item as an empty container and then save
@@ -71,7 +71,7 @@ Build the packaged examples:
 ```
 
 Run `build/probe/furniture-core-probe.jar` and the Core runtime JAR on a stock
-Forge 1.10.2 / 12.18.3.2511 dedicated server in a new temporary directory. Use
+Forge 1.12.2 / 14.23.5.2859 dedicated server in a new temporary directory. Use
 Java 8 and review the server EULA before starting it. Do not install the probe
 in a personal world: its startup checks deliberately place furniture and
 exercise inventories and recipes. Run this standalone fixture without IAF or

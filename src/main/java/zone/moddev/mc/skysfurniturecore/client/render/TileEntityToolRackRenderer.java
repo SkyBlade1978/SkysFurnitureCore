@@ -20,7 +20,7 @@ public final class TileEntityToolRackRenderer extends TileEntitySpecialRenderer<
 	private final ShieldPlateRenderer shieldPlate = new ShieldPlateRenderer();
 
 	@Override
-	public void renderTileEntityAt(ToolRackTile rack, double x, double y, double z, float partialTicks, int destroyStage) {
+	public void render(ToolRackTile rack, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
 		IBlockState state = rack.getWorld().getBlockState(rack.getPos());
 		if (!(state.getBlock() instanceof ToolRackBlock)) {
 			return;

@@ -75,7 +75,8 @@ public class BarrelBlock extends Block {
 
 	@Override
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
-			EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 		if (this.isSpecialFluidItem(heldItem) || FluidContainerTransfer.isBucketInteractionItem(heldItem)) {
 			if (worldIn.isRemote) {
 				return true;
@@ -94,7 +95,7 @@ public class BarrelBlock extends Block {
 				return true;
 			}
 
-			if (FluidUtil.interactWithFluidHandler(heldItem, barrel.getFluidHandler(), playerIn)) {
+			if (FluidUtil.interactWithFluidHandler(playerIn, hand, barrel.getFluidHandler())) {
 				barrel.markForFluidUpdate();
 			}
 
@@ -228,7 +229,7 @@ public class BarrelBlock extends Block {
 	}
 
 	@Override
-	public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, World worldIn, BlockPos pos) {
+	public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos) {
 		return this.definition.getBody();
 	}
 

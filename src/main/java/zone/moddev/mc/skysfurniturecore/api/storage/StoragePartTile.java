@@ -67,7 +67,7 @@ public final class StoragePartTile extends TileEntity {
 		EnumFacing facing = access.getBlockState(this.owner).getValue(StorageBlock.FACING);
 		BlockPos delta = this.pos.subtract(this.owner);
 		EnumFacing right = facing.rotateYCCW();
-		int column = delta.getX() * right.getFrontOffsetX() + delta.getZ() * right.getFrontOffsetZ();
+		int column = delta.getX() * right.getXOffset() + delta.getZ() * right.getZOffset();
 		return column >= 0 && column < storage.getLayout().getColumns() && delta.getY() >= 0
 			&& delta.getY() < storage.getLayout().getHeightBlocks()
 			&& GridStorageBlock.partPosition(this.owner, facing, column, delta.getY()).equals(this.pos)

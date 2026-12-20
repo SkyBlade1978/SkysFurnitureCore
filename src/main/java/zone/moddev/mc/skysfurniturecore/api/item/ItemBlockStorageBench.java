@@ -1,13 +1,12 @@
 package zone.moddev.mc.skysfurniturecore.api.item;
 
-import java.util.List;
+import net.minecraft.util.NonNullList;
 import java.util.Objects;
 
 import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
 
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.translation.I18n;
@@ -97,8 +96,12 @@ public final class ItemBlockStorageBench extends ItemBlock {
 	}
 
 	@Override
-	public void getSubItems(Item item, CreativeTabs tab, List<ItemStack> subItems) {
-		subItems.add(new ItemStack(item));
+	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> subItems) {
+		if (!this.isInCreativeTab(tab)) {
+			return;
+		}
+
+		subItems.add(new ItemStack(this));
 		for (PaddedBenchColour colour : PaddedBenchColour.creativeOrder()) {
 			subItems.add(paddedStack(this.block, colour));
 		}

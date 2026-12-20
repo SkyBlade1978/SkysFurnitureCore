@@ -1,5 +1,8 @@
 package fixture.furniture;
 
+import zone.moddev.mc.skysfurniturecore.api.item.FireResistantItemEntity;
+import net.minecraft.util.DamageSource;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import zone.moddev.mc.skysfurniturecore.api.FurnitureBlocks;
 import zone.moddev.mc.skysfurniturecore.api.block.LampBlock;
 import zone.moddev.mc.skysfurniturecore.api.block.SurfaceTile;
@@ -77,7 +80,15 @@ public final class FurnitureExample {
 	@Mod.EventHandler
 	public void start(FMLServerStartingEvent event) {
 		require(!Loader.isModLoaded("ironagefurniture") && !Loader.isModLoaded("ironagebrewing"), "Standalone Core probe");
-		WorldServer world = event.getServer().worldServerForDimension(0);
+		WorldServer world = event.getServer().getWorld(0);
+		// EntityItem consults its world when applying damage on 1.12.
+		for (DamageSource damage : new DamageSource[]{DamageSource.LAVA, DamageSource.CACTUS}) {
+			FireResistantItemEntity item = new FireResistantItemEntity(world);
+			item.setItem(new ItemStack(Items.STICK));
+			item.attackEntityFrom(damage, 20);
+			require(item.isDead, "Only direct fire should be ignored");
+		}
+
 		BlockPos pos = new BlockPos(12, 80, 12);
 		place(world, pos, this.chair);
 		place(world, pos.east(), this.bench);
@@ -99,10 +110,10 @@ public final class FurnitureExample {
 		ExampleDrawers left = (ExampleDrawers)world.getTileEntity(pos.east(2));
 		ExampleDrawers right = (ExampleDrawers)world.getTileEntity(pos.east(3));
 		IItemHandler feed = left.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, EnumFacing.UP);
-		require(feed.insertItem(9, new ItemStack(Items.APPLE, 3), false) == null, "Side automation");
-		require(right.getDrawer("lower").getStackInSlot(0) == null, "Paired drawer inventory ownership");
+		require(feed.insertItem(9, new ItemStack(Items.APPLE, 3), false).isEmpty(), "Side automation");
+		require(right.getDrawer("lower").getStackInSlot(0).isEmpty(), "Paired drawer inventory ownership");
 		ExampleDrawers loaded = (ExampleDrawers)net.minecraft.tileentity.TileEntity.create(world, left.serializeNBT());
-		require(loaded.getDrawer("lower").getStackInSlot(0).stackSize == 3, "Drawer save data");
+		require(loaded.getDrawer("lower").getStackInSlot(0).getCount() == 3, "Drawer save data");
 
 		place(world, pos.south(), this.surface);
 		SurfaceTile display = (SurfaceTile)world.getTileEntity(pos.south());
@@ -155,26 +166,26 @@ public final class FurnitureExample {
 		replaced.readFromItemStack(drop);
 		IItemHandler output = replaced.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, EnumFacing.DOWN);
 		require("Curd".equals(output.extractItem(0, 1, false).getDisplayName())
-			&& output.extractItem(0, 1, false) == null, "Milk output exactly once with its NBT");
+			&& output.extractItem(0, 1, false).isEmpty(), "Milk output exactly once with its NBT");
 
 		world.setTileEntity(pos, replaced);
 		tile = replaced;
 		require(tile.getFluidHandler().fill(new FluidStack(FluidRegistry.WATER, 1500), true) == 1500, "Tanning fluid fill");
 		IItemHandler input = tile.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, EnumFacing.UP);
-		require(input.insertItem(0, new ItemStack(Items.RABBIT_HIDE), true) != null, "Reject unmatched item data");
+		require(!input.insertItem(0, new ItemStack(Items.RABBIT_HIDE), true).isEmpty(), "Reject unmatched item data");
 		ItemStack hide = new ItemStack(Items.RABBIT_HIDE, 2);
 		hide.setStackDisplayName("Prepared Hide");
-		require(input.insertItem(0, hide, false) == null, "Tanning ingredient automation");
+		require(input.insertItem(0, hide, false).isEmpty(), "Tanning ingredient automation");
 		tile.setSealed(true);
 		for (int tick = 0; tick < 6; tick++) tile.update();
 		require("blocked".equals(tile.getBatchStatus()) && tile.getFluidAmount() == 1500
-			&& tile.getBatchInventory().getStackInSlot(0).stackSize == 2, "Mixed fluid must leave all inputs intact");
+			&& tile.getBatchInventory().getStackInSlot(0).getCount() == 2, "Mixed fluid must leave all inputs intact");
 		tile.setSealed(false);
 		tile.getFluidHandler().drain(500, true);
 		tile.setSealed(true);
 		for (int tick = 0; tick < 6; tick++) tile.update();
 		require(tile.getFluidAmount() == 500 && tile.getFluid().getFluid() == BarrelRecipeExample.spentLiquor
-			&& tile.getBatchInventory().getStackInSlot(0) == null, "Tanning consumed inputs exactly once");
+			&& tile.getBatchInventory().getStackInSlot(0).isEmpty(), "Tanning consumed inputs exactly once");
 		require(output.extractItem(0, 1, false).getItem() == Items.LEATHER, "Tanning solid output");
 	}
 
@@ -185,15 +196,15 @@ public final class FurnitureExample {
 	private static void verifySeat(WorldServer world, BlockPos pos, Block block, FakePlayer player) {
 		player.setPosition(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
 		require(block.onBlockActivated(world, pos, world.getBlockState(pos), player, EnumHand.MAIN_HAND,
-			null, EnumFacing.UP, 0.5F, 0.5F, 0.5F), "Seat interaction");
+			EnumFacing.UP, 0.5F, 0.5F, 0.5F), "Seat interaction");
 		require(player.getRidingEntity() instanceof FurnitureSeat && ((FurnitureSeat)player.getRidingEntity()).isAt(pos),
 			"Seat anchor");
 		player.dismountRidingEntity();
 	}
 
 	private static Block register(Block block) {
-		GameRegistry.register(block);
-		GameRegistry.register(new ItemBlock(block).setRegistryName(block.getRegistryName()));
+		ForgeRegistries.BLOCKS.register(block);
+		ForgeRegistries.ITEMS.register(new ItemBlock(block).setRegistryName(block.getRegistryName()));
 		return block;
 	}
 

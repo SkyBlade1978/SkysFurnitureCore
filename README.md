@@ -1,7 +1,7 @@
 # Skys Furniture Core
 
-Skys Furniture Core is a library mod for Minecraft 1.10.2 and Forge
-12.18.3.2511. It provides reusable seating, beds, tables, storage, surfaces,
+Skys Furniture Core is a library mod for Minecraft 1.12.2 and Forge
+14.23.5.2859. It provides reusable seating, beds, tables, storage, surfaces,
 lighting and fluid-vessel behaviour for furniture mods.
 
 A content mod defines the furniture: shape, materials, artwork, inventory
@@ -12,7 +12,7 @@ furniture mods can use it together without depending on Iron Age Furniture.
 | | |
 | --- | --- |
 | Mod ID | `skysfurniturecore` |
-| Development version | `0.1.0.110021` |
+| Development version | `0.1.0.112021` |
 | Maven module | `zone.moddev.mc:skys-furniture-core` |
 | Java package | `zone.moddev.mc.skysfurniturecore` |
 | License | [LGPL-2.1](LICENSE.md) |
@@ -59,7 +59,7 @@ and recipe lookup. Each launch has a separate directory under `run`.
 See [Eclipse development](docs/GETTING_STARTED.md#eclipse-development) for
 runtime and source-attachment details.
 
-The distributable is `build/libs/skys-furniture-core-0.1.0.110021.jar`.
+The distributable is `build/libs/skys-furniture-core-0.1.0.112021.jar`.
 Content mods compile against the `deobf` classifier and install the runtime
 JAR on both clients and servers. Core supplies shared services and default
 item displays; the content mod registers its own craftable furniture.
@@ -67,4 +67,4 @@ item displays; the content mod registers its own craftable furniture.
 The Maven publication includes runtime, development, source and Javadoc JARs.
 Publishing configuration is described in the
 [build guide](docs/GETTING_STARTED.md#artifacts-and-publishing).
-[Download Core for Forge 1.10.2](https://www.curseforge.com/minecraft/mc-mods/skysfurniturecore/files/10394577).
+Build the 1.12.2 runtime with `gradlew.bat build` and use the unclassified JAR in `build/libs`.

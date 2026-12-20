@@ -58,7 +58,8 @@ public abstract class BottleRackBlock extends ConnectedRackBlock {
 
 	@Override
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
-			EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 		if (this.isRackItem(heldItem)) {
 			if (this.tryPlaceRackFromRackClick(worldIn, pos, state, playerIn, hand, heldItem, side,
 					hitX, hitY, hitZ)) {
@@ -74,7 +75,7 @@ public abstract class BottleRackBlock extends ConnectedRackBlock {
 
 		int slot = this.getSlotForHit(state.getValue(FACING), hitX, hitY, hitZ);
 		BottleRackTile rack = this.getRackTile(worldIn, pos, BottleRackTile.class);
-		boolean hasHeldItem = heldItem != null && heldItem.stackSize > 0;
+		boolean hasHeldItem = !heldItem.isEmpty();
 
 		if (hasHeldItem && !this.getDisplayGrid().accepts(heldItem)) {
 			return false;
@@ -98,10 +99,10 @@ public abstract class BottleRackBlock extends ConnectedRackBlock {
 			if (rack != null && rack.insertBottle(slot, heldItem,
 					this.getBottleFacingForInsert(pos, state, playerIn))) {
 				if (!playerIn.capabilities.isCreativeMode) {
-					heldItem.stackSize--;
+					heldItem.shrink(1);
 
-					if (heldItem.stackSize <= 0) {
-						playerIn.setHeldItem(hand, null);
+					if (heldItem.getCount() <= 0) {
+						playerIn.setHeldItem(hand, ItemStack.EMPTY);
 					}
 				}
 			}
@@ -131,8 +132,8 @@ public abstract class BottleRackBlock extends ConnectedRackBlock {
 
 		double playerOffsetX = playerIn.posX - (pos.getX() + 0.5D);
 		double playerOffsetZ = playerIn.posZ - (pos.getZ() + 0.5D);
-		double frontDistance = playerOffsetX * rackFacing.getFrontOffsetX()
-			+ playerOffsetZ * rackFacing.getFrontOffsetZ();
+		double frontDistance = playerOffsetX * rackFacing.getXOffset()
+			+ playerOffsetZ * rackFacing.getZOffset();
 
 		return frontDistance >= 0.0D ? rackFacing : rackFacing.getOpposite();
 	}
@@ -149,13 +150,13 @@ public abstract class BottleRackBlock extends ConnectedRackBlock {
 	}
 
 	private boolean isSameBottleStack(ItemStack storedItem, ItemStack heldItem) {
-		return storedItem != null && heldItem != null && heldItem.stackSize > 0
+		return storedItem != null && !heldItem.isEmpty()
 			&& storedItem.isItemEqual(heldItem)
 			&& ItemStack.areItemStackTagsEqual(storedItem, heldItem);
 	}
 
 	private void returnRackItem(World worldIn, BlockPos pos, EntityPlayer playerIn, ItemStack itemStack) {
-		if (itemStack != null && itemStack.stackSize > 0
+		if (itemStack != null && itemStack.getCount() > 0
 				&& !playerIn.inventory.addItemStackToInventory(itemStack)) {
 			EntityItem entityItem = new EntityItem(worldIn, pos.getX() + 0.5D, pos.getY() + 0.5D,
 				pos.getZ() + 0.5D, itemStack);
@@ -169,7 +170,7 @@ public abstract class BottleRackBlock extends ConnectedRackBlock {
 	 * @return whether the rack supports the item
 	 */
 	public static boolean isValidBottleItem(ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0) return false;
+		if (stack == null || stack.getCount() <= 0) return false;
 		Item item = stack.getItem();
 		return item == Items.GLASS_BOTTLE || item == Items.POTIONITEM || item == Items.SPLASH_POTION
 			|| item == Items.LINGERING_POTION || item == Items.EXPERIENCE_BOTTLE

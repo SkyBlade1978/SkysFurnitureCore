@@ -34,7 +34,7 @@ public class FireResistantItemEntity extends EntityItem {
 	 */
 	@Override
 	public boolean attackEntityFrom(DamageSource source, float amount) {
-		if (source == DamageSource.inFire || source == DamageSource.onFire) {
+		if (source == DamageSource.IN_FIRE || source == DamageSource.ON_FIRE) {
 			return false;
 		}
 

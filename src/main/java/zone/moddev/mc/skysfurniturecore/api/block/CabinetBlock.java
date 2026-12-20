@@ -52,7 +52,7 @@ public abstract class CabinetBlock extends Block {
 	}
 
 	@Override
-	public AxisAlignedBB getCollisionBoundingBox(IBlockState state, World world, BlockPos pos) {
+	public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
 		return this.getBoundingBox(state, world, pos);
 	}
 
@@ -174,7 +174,7 @@ public abstract class CabinetBlock extends Block {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		EnumFacing cabinetFacing = placer == null ? EnumFacing.SOUTH : placer.getHorizontalFacing().getOpposite();
 		return this.getDefaultState()
 			.withProperty(FACING, cabinetFacing)
@@ -213,7 +213,7 @@ public abstract class CabinetBlock extends Block {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
 		if (!worldIn.isRemote && !this.updatingCabinetJoin) {
 			this.updateCabinetAndNeighbors(worldIn, pos);
 		}
@@ -221,7 +221,8 @@ public abstract class CabinetBlock extends Block {
 
 	@Override
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
-			EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 		if (playerIn.isSneaking()) {
 			return false;
 		}
@@ -709,7 +710,7 @@ public abstract class CabinetBlock extends Block {
 		CabinetTile cabinet = this.getCabinetEntity(world, pos);
 		if (cabinet != null && !drops.isEmpty()) {
 			NBTTagCompound saved = cabinet.getUnresolvedItems();
-			if (!saved.hasNoTags()) {
+			if (!saved.isEmpty()) {
 				drops.get(0).setTagInfo("BlockEntityTag", saved);
 			}
 		}
@@ -720,7 +721,7 @@ public abstract class CabinetBlock extends Block {
 	@Override
 	public boolean removedByPlayer(IBlockState state, World world, BlockPos pos, EntityPlayer player, boolean willHarvest) {
 		CabinetTile cabinet = this.getCabinetEntity(world, pos);
-		if (willHarvest && cabinet != null && !cabinet.getUnresolvedItems().hasNoTags()) {
+		if (willHarvest && cabinet != null && !cabinet.getUnresolvedItems().isEmpty()) {
 			// Preserve the tile until the cabinet drop can carry unavailable stacks.
 			return true;
 		}
@@ -759,7 +760,7 @@ public abstract class CabinetBlock extends Block {
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		EnumFacing facing = EnumFacing.getHorizontal(meta & 3);
+		EnumFacing facing = EnumFacing.byHorizontalIndex(meta & 3);
 		int typeMeta = (meta >> 2) & 3;
 		CabinetType type = typeMeta == 1 ? CabinetType.LEFT : (typeMeta == 2 ? CabinetType.RIGHT : CabinetType.SINGLE);
 		return this.getDefaultState().withProperty(FACING, facing).withProperty(OPEN, Boolean.FALSE)

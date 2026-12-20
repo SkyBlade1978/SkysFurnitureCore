@@ -77,12 +77,12 @@ public final class SurfaceInteractionRegistry {
 	 * @return the handler, or null when no secondary interaction was registered
 	 */
 	public static synchronized Handler get(ItemStack displayed) {
-		return displayed == null || displayed.stackSize <= 0 ? null : HANDLERS.get(displayed.getItem());
+		return displayed == null || displayed.getCount() <= 0 ? null : HANDLERS.get(displayed.getItem());
 	}
 
 	/** Stored containers can return contents separately without changing their saved stack. */
 	public static List<ItemStack> drops(ItemStack displayed) {
-		if (displayed == null || displayed.stackSize <= 0) return Collections.emptyList();
+		if (displayed == null || displayed.getCount() <= 0) return Collections.emptyList();
 		Handler handler = get(displayed);
 		return handler == null ? Collections.singletonList(displayed.copy()) : handler.getDrops(displayed.copy());
 	}

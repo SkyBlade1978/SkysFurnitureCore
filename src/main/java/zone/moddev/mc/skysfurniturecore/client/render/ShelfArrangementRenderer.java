@@ -33,11 +33,11 @@ public final class ShelfArrangementRenderer {
 		List<ItemStack> items = tile.getEmbeddedItems();
 		if (kind == ShelfContentKind.FLOWER_POT && items.size() > 1) {
 			SurfaceDisplayRenderHelper.renderPottedPlant(items.get(1), x, y, z,
-				0.5D - facing.getFrontOffsetX() / 16.0D, 0.5D - facing.getFrontOffsetZ() / 16.0D, tile.getSurfaceHeight());
+				0.5D - facing.getXOffset() / 16.0D, 0.5D - facing.getZOffset() / 16.0D, tile.getSurfaceHeight());
 		}
 		if (kind != ShelfContentKind.BOTTLES && kind != ShelfContentKind.DRINKWARE_LARGE
 				&& kind != ShelfContentKind.DRINKWARE_MEDIUM && kind != ShelfContentKind.DRINKWARE_SMALL) return;
-		double outwardX = -facing.getFrontOffsetX(), outwardZ = -facing.getFrontOffsetZ();
+		double outwardX = -facing.getXOffset(), outwardZ = -facing.getZOffset();
 		double rightX = -outwardZ, rightZ = outwardX;
 		float yaw = facing.getOpposite().getHorizontalAngle();
 		if (kind == ShelfContentKind.BOTTLES) {

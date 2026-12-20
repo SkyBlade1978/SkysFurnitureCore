@@ -1,6 +1,6 @@
 # Developer documentation
 
-These guides describe the Minecraft 1.10.2 Forge API in this repository.
+These guides describe the Minecraft 1.12.2 Forge API in this repository.
 Examples use `examplefurniture` as a content namespace; replace it with your
 mod's ID and supply your own models, translations and recipes.
 

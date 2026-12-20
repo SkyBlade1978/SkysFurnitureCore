@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.VertexBuffer;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.storage.MapData;
@@ -81,7 +81,7 @@ final class TravelShelfRenderer {
 		GlStateManager.disableLighting();
 		try {
 			Tessellator tessellator = Tessellator.getInstance();
-			VertexBuffer buffer = tessellator.getBuffer();
+			BufferBuilder buffer = tessellator.getBuffer();
 			buffer.begin(GL11.GL_TRIANGLES, DefaultVertexFormats.POSITION_COLOR);
 			needleHalf(buffer, -2.95D / 16, 0.58D / 16, clock ? 255 : 192, clock ? 215 : 35, 33);
 			needleHalf(buffer, 2.15D / 16, -0.58D / 16, 205, 218, 220);
@@ -94,7 +94,7 @@ final class TravelShelfRenderer {
 		}
 	}
 
-	private static void needleHalf(VertexBuffer buffer, double tip, double halfWidth, int red, int green, int blue) {
+	private static void needleHalf(BufferBuilder buffer, double tip, double halfWidth, int red, int green, int blue) {
 		buffer.pos(0, 0, tip).color(red, green, blue, 255).endVertex();
 		buffer.pos(-halfWidth, 0, 0).color(red, green, blue, 255).endVertex();
 		buffer.pos(halfWidth, 0, 0).color(red, green, blue, 255).endVertex();

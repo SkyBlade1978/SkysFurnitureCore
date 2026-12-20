@@ -1,5 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.storage;
 
+import net.minecraft.util.NonNullList;
 import java.util.Objects;
 import javax.annotation.Nullable;
 
@@ -43,7 +44,7 @@ public abstract class CabinetTile extends TileEntityLockable
 		implements ISidedInventory, ITickable, SurfaceSettingHost {
 	private final ContainerDefinition definition;
 
-	private ItemStack[] inventory;
+	private NonNullList<ItemStack> inventory;
 	private final StoredInventoryData inventoryData = new StoredInventoryData();
 	private int[] allSlots;
 	private String customName;
@@ -62,7 +63,7 @@ public abstract class CabinetTile extends TileEntityLockable
 	 */
 	protected CabinetTile(ContainerDefinition definition) {
 		this.definition = Objects.requireNonNull(definition);
-		this.inventory = new ItemStack[definition.getSlots()];
+		this.inventory = NonNullList.withSize(definition.getSlots(), ItemStack.EMPTY);
 	}
 
 	@Override
@@ -95,8 +96,8 @@ public abstract class CabinetTile extends TileEntityLockable
 	}
 
 	private int[] getAllSlots() {
-		if (this.allSlots == null || this.allSlots.length != this.inventory.length) {
-			this.allSlots = createSlotArray(this.inventory.length);
+		if (this.allSlots == null || this.allSlots.length != this.inventory.size()) {
+			this.allSlots = createSlotArray(this.inventory.size());
 		}
 
 		return this.allSlots;
@@ -104,21 +105,19 @@ public abstract class CabinetTile extends TileEntityLockable
 
 	@Override
 	public int getSizeInventory() {
-		return this.inventory.length;
+		return this.inventory.size();
 	}
 
 	@Override
-	@Nullable
 	public ItemStack getStackInSlot(int index) {
-		return this.inventory[index];
+		return this.inventory.get(index);
 	}
 
 	@Override
-	@Nullable
 	public ItemStack decrStackSize(int index, int count) {
 		ItemStack itemStack = ItemStackHelper.getAndSplit(this.inventory, index, count);
 
-		if (itemStack != null) {
+		if (!itemStack.isEmpty()) {
 			this.markDirty();
 		}
 
@@ -126,11 +125,10 @@ public abstract class CabinetTile extends TileEntityLockable
 	}
 
 	@Override
-	@Nullable
 	public ItemStack removeStackFromSlot(int index) {
 		ItemStack itemStack = ItemStackHelper.getAndRemove(this.inventory, index);
 
-		if (itemStack != null) {
+		if (!itemStack.isEmpty()) {
 			this.markDirty();
 		}
 
@@ -139,10 +137,10 @@ public abstract class CabinetTile extends TileEntityLockable
 
 	@Override
 	public void setInventorySlotContents(int index, @Nullable ItemStack stack) {
-		this.inventory[index] = stack;
+		this.inventory.set(index, stack == null ? ItemStack.EMPTY : stack);
 
-		if (stack != null && stack.stackSize > this.getInventoryStackLimit()) {
-			stack.stackSize = this.getInventoryStackLimit();
+		if (stack != null && stack.getCount() > this.getInventoryStackLimit()) {
+			stack.setCount(this.getInventoryStackLimit());
 		}
 
 		this.markDirty();
@@ -276,8 +274,8 @@ public abstract class CabinetTile extends TileEntityLockable
 		}
 
 		this.world.addBlockEvent(this.pos, this.getBlockType(), 1, this.numPlayersUsing);
-		this.world.notifyNeighborsOfStateChange(this.pos, this.getBlockType());
-		this.world.notifyNeighborsOfStateChange(this.pos.down(), this.getBlockType());
+		this.world.notifyNeighborsOfStateChange(this.pos, this.getBlockType(), true);
+		this.world.notifyNeighborsOfStateChange(this.pos.down(), this.getBlockType(), true);
 		this.refreshRender();
 	}
 
@@ -384,9 +382,16 @@ public abstract class CabinetTile extends TileEntityLockable
 
 	@Override
 	public void clear() {
-		for (int i = 0; i < this.inventory.length; i++) {
-			this.inventory[i] = null;
+		this.inventory.clear();
+		this.markDirty();
+	}
+
+	@Override
+	public boolean isEmpty() {
+		for (ItemStack stack : this.inventory) {
+			if (!stack.isEmpty()) return false;
 		}
+		return true;
 	}
 
 	@Override
@@ -530,9 +535,9 @@ public abstract class CabinetTile extends TileEntityLockable
 	@Override
 	public void readFromNBT(NBTTagCompound compound) {
 		super.readFromNBT(compound);
-		this.inventory = new ItemStack[this.getSizeInventory()];
-		this.inventoryData.read(compound, "Items", this.inventory.length, this::getStackInSlot,
-			(slot, stack) -> this.inventory[slot] = stack);
+		this.inventory = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
+		this.inventoryData.read(compound, "Items", this.inventory.size(), this::getStackInSlot,
+			(slot, stack) -> this.inventory.set(slot, stack));
 
 		if (compound.hasKey("CustomName", 8)) {
 			this.customName = compound.getString("CustomName");
@@ -546,7 +551,7 @@ public abstract class CabinetTile extends TileEntityLockable
 		this.verticalJoinDirection = null;
 
 		if (compound.hasKey("VerticalJoinDirection", 3)) {
-			EnumFacing direction = EnumFacing.getFront(compound.getInteger("VerticalJoinDirection"));
+			EnumFacing direction = EnumFacing.byIndex(compound.getInteger("VerticalJoinDirection"));
 
 			if (direction == EnumFacing.UP || direction == EnumFacing.DOWN) {
 				this.verticalJoinDirection = direction;
@@ -557,7 +562,7 @@ public abstract class CabinetTile extends TileEntityLockable
 	@Override
 	public NBTTagCompound writeToNBT(NBTTagCompound compound) {
 		super.writeToNBT(compound);
-		this.inventoryData.write(compound, "Items", this.inventory.length, this::getStackInSlot);
+		this.inventoryData.write(compound, "Items", this.inventory.size(), this::getStackInSlot);
 
 		if (this.hasCustomName()) {
 			compound.setString("CustomName", this.customName);

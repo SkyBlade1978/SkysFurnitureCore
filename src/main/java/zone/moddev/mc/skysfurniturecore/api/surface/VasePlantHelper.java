@@ -24,7 +24,7 @@ public final class VasePlantHelper {
 	 * @return whether it uses the flower-container item contract
 	 */
 	public static boolean isGlassVaseStack(ItemStack itemStack) {
-		return itemStack != null && itemStack.stackSize > 0
+		return itemStack != null && itemStack.getCount() > 0
 			&& itemStack.getItem() instanceof FlowerContainerItem;
 	}
 
@@ -89,8 +89,8 @@ public final class VasePlantHelper {
 			return null;
 		}
 
-		ItemStack plant = ItemStack.loadItemStackFromNBT(vaseStack.getTagCompound().getCompoundTag(PLANT_TAG));
-		return plant != null && plant.stackSize > 0 ? plant : null;
+		ItemStack plant = new ItemStack(vaseStack.getTagCompound().getCompoundTag(PLANT_TAG));
+		return plant != null && plant.getCount() > 0 ? plant : null;
 	}
 
 	/**
@@ -128,7 +128,7 @@ public final class VasePlantHelper {
 		NBTTagCompound compound = vaseStack.getTagCompound();
 		compound.removeTag(PLANT_TAG);
 
-		if (compound.hasNoTags()) {
+		if (compound.isEmpty()) {
 			vaseStack.setTagCompound(null);
 		}
 
@@ -142,7 +142,7 @@ public final class VasePlantHelper {
 	 * @return whether they match
 	 */
 	public static boolean isSamePlant(ItemStack storedPlant, ItemStack heldItem) {
-		return storedPlant != null && heldItem != null && heldItem.stackSize > 0
+		return storedPlant != null && !heldItem.isEmpty()
 			&& storedPlant.isItemEqual(heldItem)
 			&& ItemStack.areItemStackTagsEqual(storedPlant, heldItem);
 	}
@@ -158,16 +158,16 @@ public final class VasePlantHelper {
 		}
 
 		ItemStack copy = itemStack.copy();
-		copy.stackSize = 1;
+		copy.setCount(1);
 		return copy;
 	}
 
 	private static boolean isEmpty(ItemStack itemStack) {
-		return itemStack == null || itemStack.stackSize <= 0;
+		return itemStack == null || itemStack.getCount() <= 0;
 	}
 
 	private static Block getBlock(ItemStack itemStack) {
-		return itemStack != null && itemStack.stackSize > 0 && itemStack.getItem() instanceof ItemBlock
+		return itemStack != null && itemStack.getCount() > 0 && itemStack.getItem() instanceof ItemBlock
 			? ((ItemBlock)itemStack.getItem()).getBlock() : null;
 	}
 }

@@ -30,7 +30,7 @@ public final class FluidContainerTransfer {
 	 * @return whether it should be treated as a fluid-container interaction
 	 */
 	public static boolean isBucketInteractionItem(ItemStack heldItem) {
-		if (heldItem == null || heldItem.stackSize <= 0) {
+		if (heldItem.isEmpty()) {
 			return false;
 		}
 
@@ -39,7 +39,7 @@ public final class FluidContainerTransfer {
 		}
 
 		ItemStack singleItem = heldItem.copy();
-		singleItem.stackSize = 1;
+		singleItem.setCount(1);
 		return FluidUtil.getFluidHandler(singleItem) != null;
 	}
 
@@ -53,7 +53,7 @@ public final class FluidContainerTransfer {
 	 */
 	public static boolean tryUseBucketWithTank(ItemStack heldItem, IFluidHandler tank, EntityPlayer player,
 			EnumHand hand) {
-		if (heldItem == null || heldItem.stackSize <= 0 || tank == null) {
+		if (heldItem.isEmpty() || tank == null) {
 			return false;
 		}
 
@@ -90,7 +90,7 @@ public final class FluidContainerTransfer {
 		}
 
 		tank.drain(bucketFluid, true);
-		heldItem.stackSize--;
+		heldItem.shrink(1);
 		replaceOneHeldItem(player, hand, heldItem, filledBucket);
 		player.playSound(bucketFluid.getFluid().getFillSound(bucketFluid), 1.0F, 1.0F);
 		return true;
@@ -115,7 +115,7 @@ public final class FluidContainerTransfer {
 		}
 
 		tank.fill(toFill, true);
-		heldItem.stackSize--;
+		heldItem.shrink(1);
 		replaceOneHeldItem(player, hand, heldItem, new ItemStack(Items.BUCKET));
 		player.playSound(toFill.getFluid().getEmptySound(toFill), 1.0F, 1.0F);
 		return true;
@@ -161,7 +161,7 @@ public final class FluidContainerTransfer {
 
 	private static void replaceOneHeldItem(EntityPlayer player, EnumHand hand, ItemStack heldItem,
 			ItemStack replacement) {
-		if (heldItem.stackSize <= 0) {
+		if (heldItem.getCount() <= 0) {
 			player.setHeldItem(hand, replacement);
 		} else {
 			giveOrDrop(player, replacement);
@@ -169,7 +169,7 @@ public final class FluidContainerTransfer {
 	}
 
 	private static void giveOrDrop(EntityPlayer player, ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0) {
+		if (stack == null || stack.getCount() <= 0) {
 			return;
 		}
 

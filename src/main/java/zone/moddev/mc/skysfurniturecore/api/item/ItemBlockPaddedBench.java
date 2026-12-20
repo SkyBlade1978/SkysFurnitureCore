@@ -1,6 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.item;
 
-import java.util.List;
+import net.minecraft.util.NonNullList;
 
 import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
 import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColourHelper;
@@ -9,7 +9,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
@@ -37,18 +36,22 @@ public class ItemBlockPaddedBench extends ItemBlock {
 	}
 
 	@Override
-	public String getUnlocalizedName(ItemStack stack) {
+	public String getTranslationKey(ItemStack stack) {
 		PaddedBenchColour colour = PaddedBenchColourHelper.getColour(stack);
-		String baseName = super.getUnlocalizedName(stack);
+		String baseName = super.getTranslationKey(stack);
 		return colour == PaddedBenchColour.RED
 				? baseName : baseName + "." + colour.getSerializedName();
 	}
 
 	@Override
-	public void getSubItems(Item item, CreativeTabs tab, List<ItemStack> subItems) {
+	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> subItems) {
+		if (!this.isInCreativeTab(tab)) {
+			return;
+		}
+
 		for (PaddedBenchColour colour : PaddedBenchColour.creativeOrder()) {
 			subItems.add(PaddedBenchColourHelper.setColour(
-					new ItemStack(item, 1, colour.getItemMetadata()), colour));
+					new ItemStack(this, 1, colour.getItemMetadata()), colour));
 		}
 	}
 

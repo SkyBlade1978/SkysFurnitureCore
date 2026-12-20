@@ -30,8 +30,8 @@ public class FlowerContainerItem extends ItemBlock {
 	}
 
 	@Override
-	public String getUnlocalizedName(ItemStack stack) {
-		return this.block.getUnlocalizedName() + "." + this.vaseBlock.getVariantName(stack.getMetadata());
+	public String getTranslationKey(ItemStack stack) {
+		return this.block.getTranslationKey() + "." + this.vaseBlock.getVariantName(stack.getMetadata());
 	}
 
 	/**

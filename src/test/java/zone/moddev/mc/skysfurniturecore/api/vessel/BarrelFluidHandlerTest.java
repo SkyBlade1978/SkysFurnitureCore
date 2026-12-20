@@ -1,11 +1,11 @@
 package zone.moddev.mc.skysfurniturecore.api.vessel;
 
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
 import net.minecraft.init.Bootstrap;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
@@ -62,28 +62,28 @@ public class BarrelFluidHandlerTest {
 	}
 
 	@Test
-	public void legacyTypeQueriesAllowTaggedTopUpsWithoutMixingBatches() {
+	public void capabilityAllowsTaggedTopUpsWithoutMixingBatches() {
 		BarrelTile barrel = new BarrelTile(16000);
 		barrel.readFromNBT(saved(15925, false));
-		EnumFacing side = EnumFacing.NORTH;
+		IFluidHandler port = barrel.getFluidHandler();
 
-		assertTrue(barrel.canFill(side, FluidRegistry.WATER));
-		assertTrue(barrel.canDrain(side, FluidRegistry.WATER));
-		assertFalse(barrel.canFill(side, FluidRegistry.LAVA));
-		assertFalse(barrel.canDrain(side, FluidRegistry.LAVA));
+		assertEquals(75, port.fill(new FluidStack(barrel.getFluid(), 1000), false));
+		assertEquals(1, port.drain(1, false).amount);
+		assertEquals(0, port.fill(new FluidStack(FluidRegistry.LAVA, 1), false));
+		assertNull(port.drain(new FluidStack(FluidRegistry.LAVA, 1), false));
 		assertEquals(15925, barrel.getFluidAmount());
 
 		FluidStack different = new FluidStack(barrel.getFluid(), 1000);
 		different.tag.setInteger("FoudreAgeTicks", 48000);
-		assertEquals(0, barrel.fill(side, different, true));
-		assertNull(barrel.drain(side, different, true));
-		assertEquals(75, barrel.fill(side, new FluidStack(barrel.getFluid(), 1000), true));
-		assertFalse(barrel.canFill(side, FluidRegistry.WATER));
+		assertEquals(0, port.fill(different, true));
+		assertNull(port.drain(different, true));
+		assertEquals(75, port.fill(new FluidStack(barrel.getFluid(), 1000), true));
+		assertEquals(0, port.fill(new FluidStack(barrel.getFluid(), 1), false));
 		assertEquals(24000, barrel.getFluid().tag.getInteger("FoudreAgeTicks"));
 
 		barrel.readFromNBT(saved(8000, true));
-		assertFalse(barrel.canFill(side, FluidRegistry.WATER));
-		assertFalse(barrel.canDrain(side, FluidRegistry.WATER));
+		assertEquals(0, port.fill(new FluidStack(barrel.getFluid(), 1), false));
+		assertNull(port.drain(1, false));
 	}
 
 	@Test

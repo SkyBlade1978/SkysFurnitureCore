@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.VertexBuffer;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraftforge.fml.relauncher.Side;
@@ -27,7 +27,7 @@ public final class GridStorageRenderer extends TileEntitySpecialRenderer<GridSto
 	private static final int[] REVERSE = {0, 3, 2, 1};
 
 	@Override
-	public void renderTileEntityAt(GridStorageTile tile, double x, double y, double z, float ticks, int destroyStage) {
+	public void render(GridStorageTile tile, double x, double y, double z, float ticks, int destroyStage, float alpha) {
 		if (tile.getWorld() == null || !(tile.getBlockType() instanceof GridStorageBlock)) return;
 		StorageLayoutDefinition layout = tile.getLayout();
 		EnumFacing facing = tile.getWorld().getBlockState(tile.getPos()).getValue(GridStorageBlock.FACING);
@@ -43,7 +43,7 @@ public final class GridStorageRenderer extends TileEntitySpecialRenderer<GridSto
 			GlStateManager.disableLighting();
 			GlStateManager.disableCull();
 			GlStateManager.color(1, 1, 1, 1);
-			VertexBuffer buffer = Tessellator.getInstance().getBuffer();
+			BufferBuilder buffer = Tessellator.getInstance().getBuffer();
 			buffer.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR_NORMAL);
 			for (StoragePanel panel : layout.getFramePanels()) this.panel(buffer, layout, panel);
 			for (StorageCellDefinition cell : layout.getCells()) {
@@ -58,7 +58,7 @@ public final class GridStorageRenderer extends TileEntitySpecialRenderer<GridSto
 		}
 	}
 
-	private void panel(VertexBuffer buffer, StorageLayoutDefinition layout, StoragePanel panel) {
+	private void panel(BufferBuilder buffer, StorageLayoutDefinition layout, StoragePanel panel) {
 		TextureAtlasSprite texture = Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(layout.getAppearance().getSprite(panel.texture).toString());
 		AxisAlignedBB box = panel.box;
 		for (EnumFacing face : EnumFacing.values()) {
@@ -78,12 +78,12 @@ public final class GridStorageRenderer extends TileEntitySpecialRenderer<GridSto
 						double py = horizontal ? face == EnumFacing.UP ? box.maxY : box.minY : b;
 						double pz = horizontal ? b : acrossZ ? a : face == EnumFacing.SOUTH ? box.maxZ : box.minZ;
 						int turn = panel.getQuarterTurn();
-						float nx = turn == 0 ? face.getFrontOffsetX() : turn * face.getFrontOffsetZ();
-						float nz = turn == 0 ? face.getFrontOffsetZ() : -turn * face.getFrontOffsetX();
+						float nx = turn == 0 ? face.getXOffset() : turn * face.getZOffset();
+						float nz = turn == 0 ? face.getZOffset() : -turn * face.getXOffset();
 						float shade = face == EnumFacing.UP ? 1 : face == EnumFacing.DOWN ? 0.55F : acrossZ ? 0.8F : 0.9F;
 						buffer.pos(panel.transformX(px, pz), py, panel.transformZ(px, pz))
 							.tex(texture.getInterpolatedU((a - u) * 16), texture.getInterpolatedV((b - v) * 16))
-							.color(shade, shade, shade, 1).normal(nx, face.getFrontOffsetY(), nz).endVertex();
+							.color(shade, shade, shade, 1).normal(nx, face.getYOffset(), nz).endVertex();
 					}
 				}
 			}

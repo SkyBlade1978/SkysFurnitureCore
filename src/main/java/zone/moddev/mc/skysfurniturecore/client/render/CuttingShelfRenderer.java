@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.VertexBuffer;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -54,7 +54,7 @@ final class CuttingShelfRenderer {
 			GlStateManager.scale(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY, bounds.maxZ - bounds.minZ);
 
 			Tessellator tessellator = Tessellator.getInstance();
-			VertexBuffer buffer = tessellator.getBuffer();
+			BufferBuilder buffer = tessellator.getBuffer();
 			buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
 			for (Face face : faces) {
 				face.render(buffer, tint, light);
@@ -97,7 +97,7 @@ final class CuttingShelfRenderer {
 				// Thin stems are shallow. Petals and dense foliage rise above them.
 				int neighbours = 0;
 				for (EnumFacing side : EnumFacing.Plane.HORIZONTAL) {
-					if (sample(colours, x + side.getFrontOffsetX(), z + side.getFrontOffsetZ()) != 0) {
+					if (sample(colours, x + side.getXOffset(), z + side.getZOffset()) != 0) {
 						neighbours++;
 					}
 				}
@@ -130,7 +130,7 @@ final class CuttingShelfRenderer {
 				faces.add(new Face(EnumFacing.UP, colour, x0, y1, z0, x1, y1, z1));
 				faces.add(new Face(EnumFacing.DOWN, colour, x0, 0, z0, x1, 0, z1));
 				for (EnumFacing side : EnumFacing.Plane.HORIZONTAL) {
-					int neighbour = sample(heights, x + side.getFrontOffsetX(), z + side.getFrontOffsetZ());
+					int neighbour = sample(heights, x + side.getXOffset(), z + side.getZOffset());
 					if (neighbour < height) {
 						faces.add(new Face(side, colour, x0, (float)neighbour / maxHeight, z0, x1, y1, z1));
 					}
@@ -185,7 +185,7 @@ final class CuttingShelfRenderer {
 			this.bounds[EnumFacing.SOUTH.getIndex()] = z1;
 		}
 
-		private void render(VertexBuffer buffer, int tint, float light) {
+		private void render(BufferBuilder buffer, int tint, float light) {
 			float brightness = this.shade * light / 255.0F;
 			int red = Math.round((this.colour >> 16 & 255) * (tint >> 16 & 255) * brightness);
 			int green = Math.round((this.colour >> 8 & 255) * (tint >> 8 & 255) * brightness);

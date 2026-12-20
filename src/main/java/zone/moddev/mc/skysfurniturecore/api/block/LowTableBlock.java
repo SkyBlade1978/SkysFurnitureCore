@@ -64,8 +64,9 @@ public abstract class LowTableBlock extends TableBlock {
 	}
 
 	@Override
-	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX,
+	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX,
 			float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 		if (playerIn.isSneaking()) {
 			return false;
 		}
@@ -103,10 +104,10 @@ public abstract class LowTableBlock extends TableBlock {
 
 				if (table != null && table.setEmbeddedContent(heldContent, heldItem)) {
 					if (!playerIn.capabilities.isCreativeMode) {
-						heldItem.stackSize--;
+						heldItem.shrink(1);
 
-						if (heldItem.stackSize <= 0) {
-							playerIn.setHeldItem(hand, null);
+						if (heldItem.getCount() <= 0) {
+							playerIn.setHeldItem(hand, ItemStack.EMPTY);
 						}
 					}
 				}
@@ -118,7 +119,7 @@ public abstract class LowTableBlock extends TableBlock {
 		table = this.getTableEntity(worldIn, pos, false);
 
 		if (table != null && table.hasEmbeddedContent()) {
-			if (heldItem == null || heldItem.stackSize <= 0 || this.isSameItemStack(table.getEmbeddedItem(), heldItem)) {
+			if (heldItem.isEmpty() || this.isSameItemStack(table.getEmbeddedItem(), heldItem)) {
 				if (worldIn.isRemote) {
 					return true;
 				}
@@ -129,7 +130,7 @@ public abstract class LowTableBlock extends TableBlock {
 			return true;
 		}
 
-		return super.onBlockActivated(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
+		return super.onBlockActivated(worldIn, pos, state, playerIn, hand, side, hitX, hitY, hitZ);
 	}
 
 	@Override
@@ -138,7 +139,7 @@ public abstract class LowTableBlock extends TableBlock {
 	}
 
 	@Override
-	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
+	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn, boolean isActualState) {
 		int connections = this.getConnectionMask(worldIn, pos);
 		addCollisionBoxToList(pos, entityBox, collidingBoxes, this.getTopBoundingBox(connections));
 		for (AxisAlignedBB support : this.getTableDefinition().getSupports(connections)) {
@@ -193,7 +194,7 @@ public abstract class LowTableBlock extends TableBlock {
 
 	@Override
 	@SideOnly(Side.CLIENT)
-	public BlockRenderLayer getBlockLayer() {
+	public BlockRenderLayer getRenderLayer() {
 		return BlockRenderLayer.CUTOUT;
 	}
 
@@ -203,7 +204,7 @@ public abstract class LowTableBlock extends TableBlock {
 		super.randomDisplayTick(state, world, pos, random);
 		TableTile table = this.getTableEntity(world, pos, false);
 		if (table != null) {
-			SurfaceDisplayEffects.tickEmbedded(world, new Vec3d(pos).addVector(.5, 0, .5), table.getEmbeddedItem(), -this.getModelRotationY(this.getConnectionMask(world, pos)),
+			SurfaceDisplayEffects.tickEmbedded(world, new Vec3d(pos).add(.5, 0, .5), table.getEmbeddedItem(), -this.getModelRotationY(this.getConnectionMask(world, pos)),
 					Location.INSET_TABLE, random);
 		}
 	}
@@ -223,10 +224,10 @@ public abstract class LowTableBlock extends TableBlock {
 
 	private boolean canHandleFlowerPotClick(TableTile table, ItemStack heldItem) {
 		if (table.hasEmbeddedFlowerPotPlant()) {
-			return heldItem == null || heldItem.stackSize <= 0 || this.isSameItemStack(table.getEmbeddedFlowerPotPlant(), heldItem);
+			return heldItem.isEmpty() || this.isSameItemStack(table.getEmbeddedFlowerPotPlant(), heldItem);
 		}
 
-		return heldItem == null || heldItem.stackSize <= 0 || this.isSameItemStack(table.getEmbeddedItem(), heldItem) || this.isFlowerPotPlantItem(heldItem);
+		return heldItem.isEmpty() || this.isSameItemStack(table.getEmbeddedItem(), heldItem) || this.isFlowerPotPlantItem(heldItem);
 	}
 
 	private void handleFlowerPotClick(World worldIn, BlockPos pos, TableTile table, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem) {
@@ -238,14 +239,14 @@ public abstract class LowTableBlock extends TableBlock {
 
 		if (this.isFlowerPotPlantItem(heldItem)) {
 			ItemStack plant = heldItem.copy();
-			plant.stackSize = 1;
+			plant.setCount(1);
 			table.setEmbeddedFlowerPotPlant(plant);
 
 			if (!playerIn.capabilities.isCreativeMode) {
-				heldItem.stackSize--;
+				heldItem.shrink(1);
 
-				if (heldItem.stackSize <= 0) {
-					playerIn.setHeldItem(hand, null);
+				if (heldItem.getCount() <= 0) {
+					playerIn.setHeldItem(hand, ItemStack.EMPTY);
 				}
 			}
 
@@ -264,7 +265,7 @@ public abstract class LowTableBlock extends TableBlock {
 	}
 
 	private String getEmbeddedContentForItem(ItemStack held) {
-		if (held == null || held.stackSize <= 0)
+		if (held.isEmpty())
 			return SurfaceAttachmentStates.NONE;
 		SurfaceAttachmentDefinition attachment = SurfaceAttachments.find(this, held);
 		if (attachment != null && attachment.allowsEmbedding() && this.getAttachmentStates().contains(attachment.getStateName())) {
@@ -284,7 +285,7 @@ public abstract class LowTableBlock extends TableBlock {
 	}
 
 	private boolean hasRegistryPath(Block block, String path) {
-		return block != null && block.getRegistryName() != null && path.equals(block.getRegistryName().getResourcePath());
+		return block != null && block.getRegistryName() != null && path.equals(block.getRegistryName().getPath());
 	}
 
 	private boolean isItemFromBlock(ItemStack heldItem, Block block) {

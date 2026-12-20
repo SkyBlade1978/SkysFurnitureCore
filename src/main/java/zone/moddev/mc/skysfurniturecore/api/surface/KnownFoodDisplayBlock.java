@@ -63,9 +63,10 @@ public abstract class KnownFoodDisplayBlock extends Block {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		KnownFoodDisplayTile tile = tile(world, pos);
-		if (tile == null || player.isSneaking() || held != null && held.stackSize > 0
+		if (tile == null || player.isSneaking() || !held.isEmpty()
 				|| !VanillaFoodPlacement.mayEdit(world, pos, player, held)) return false;
 		if (!world.isRemote) {
 			ItemStack removed = tile.getSurfaceSetting().remove(Slot.CENTER);
@@ -98,7 +99,7 @@ public abstract class KnownFoodDisplayBlock extends Block {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block) {
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos fromPos) {
 		if (!world.isRemote && !VanillaFoodPlacement.isSupport(world, pos.down())) world.setBlockToAir(pos);
 	}
 
@@ -122,7 +123,7 @@ public abstract class KnownFoodDisplayBlock extends Block {
 	}
 
 	@Override
-	public AxisAlignedBB getCollisionBoundingBox(IBlockState state, World world, BlockPos pos) { return NULL_AABB; }
+	public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) { return NULL_AABB; }
 	@Override
 	public boolean isFullCube(IBlockState state) { return false; }
 	@Override
@@ -130,7 +131,7 @@ public abstract class KnownFoodDisplayBlock extends Block {
 	@Override
 	public boolean isReplaceable(IBlockAccess world, BlockPos pos) { return false; }
 	@Override
-	public EnumPushReaction getMobilityFlag(IBlockState state) { return EnumPushReaction.DESTROY; }
+	public EnumPushReaction getPushReaction(IBlockState state) { return EnumPushReaction.DESTROY; }
 	@Override
 	public EnumBlockRenderType getRenderType(IBlockState state) { return EnumBlockRenderType.INVISIBLE; }
 	@Override

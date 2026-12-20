@@ -97,7 +97,7 @@ public final class StorageNetwork {
 	public static final class EditLabelHandler implements IMessageHandler<EditLabel, IMessage> {
 		@Override
 		public IMessage onMessage(EditLabel message, MessageContext context) {
-			EntityPlayerMP player = context.getServerHandler().playerEntity;
+			EntityPlayerMP player = context.getServerHandler().player;
 			player.getServerWorld().addScheduledTask(() -> {
 				if (player.openContainer instanceof ContainerFurnitureLabel && player.openContainer.windowId == message.windowId) {
 					if (message.text != null) {
@@ -152,7 +152,7 @@ public final class StorageNetwork {
 	public static final class Handler implements IMessageHandler<Seal, IMessage> {
 		@Override
 		public IMessage onMessage(Seal message, MessageContext context) {
-			EntityPlayerMP player = context.getServerHandler().playerEntity;
+			EntityPlayerMP player = context.getServerHandler().player;
 			player.getServerWorld().addScheduledTask(() -> apply(player, message.pos, message.sealed));
 			return null;
 		}

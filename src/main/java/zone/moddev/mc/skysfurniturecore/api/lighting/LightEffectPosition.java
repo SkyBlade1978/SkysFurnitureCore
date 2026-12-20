@@ -18,7 +18,7 @@ public final class LightEffectPosition {
 
 		for (EnumFacing facing : EnumFacing.HORIZONTALS) {
 			int rotation = facing.getHorizontalIndex() - builder.modelFacing.getHorizontalIndex() + EnumFacing.NORTH.getHorizontalIndex();
-			AxisAlignedBB rotated = HorizontalFurnitureBlock.rotateNorthBounds(point, EnumFacing.getHorizontal(rotation));
+			AxisAlignedBB rotated = HorizontalFurnitureBlock.rotateNorthBounds(point, EnumFacing.byHorizontalIndex(rotation));
 			this.offsets[facing.getHorizontalIndex()] = new Vec3d(rotated.minX, rotated.minY, rotated.minZ);
 		}
 	}

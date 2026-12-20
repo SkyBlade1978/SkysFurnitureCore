@@ -15,7 +15,7 @@ import net.minecraft.util.IStringSerializable;
 import net.minecraftforge.common.property.ExtendedBlockState;
 import net.minecraftforge.common.property.IUnlistedProperty;
 
-/** The compact 1.10 bed codec: facing in bits 0-1, part above it, optional side in bit 3. */
+/** The compact bed codec uses facing in bits 0-1, part above it, optional side in bit 3. */
 public final class BedStateDefinition {
 
 	private final PropertyEnum<?> parts;
@@ -72,7 +72,7 @@ public final class BedStateDefinition {
 	 */
 	public IBlockState decode(IBlockState base, int metadata) {
 		IBlockState state = withOrdinal(base.withProperty(HorizontalFurnitureBlock.FACING,
-			EnumFacing.getHorizontal(metadata & 3)), this.parts, metadata >> 2 & this.partMask);
+			EnumFacing.byHorizontalIndex(metadata & 3)), this.parts, metadata >> 2 & this.partMask);
 		if (this.sides != null) {
 			state = withOrdinal(state, this.sides, this.fixedSide < 0 ? metadata >> 3 & 1 : this.fixedSide);
 		}
@@ -97,7 +97,7 @@ public final class BedStateDefinition {
 	}
 
 	/**
-	 * Binds content-owned enum properties to the fixed four-bit Minecraft 1.10 metadata layout.
+	 * Binds content-owned enum properties to the fixed four-bit Minecraft metadata layout.
 	 */
 	public static final class Builder {
 		private PropertyEnum<?> parts;

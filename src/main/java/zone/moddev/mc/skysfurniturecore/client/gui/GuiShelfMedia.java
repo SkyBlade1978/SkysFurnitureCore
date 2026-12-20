@@ -74,7 +74,7 @@ public final class GuiShelfMedia extends GuiContainer {
 		if (this.inventoryIsFull()) {
 			titleKey = "gui.skysfurniturecore.shelving.inventory_full";
 		}
-		this.fontRendererObj.drawString(I18n.format(titleKey), 11, 8, TEXT_COLOR);
+		this.fontRenderer.drawString(I18n.format(titleKey), 11, 8, TEXT_COLOR);
 
 		for (Slot slot : this.inventorySlots.inventorySlots) {
 			ItemStack stack = slot.getStack();
@@ -82,11 +82,11 @@ public final class GuiShelfMedia extends GuiContainer {
 				int nameX = slot.xPos + ICON_SIZE + 8;
 				int nameWidth = this.xSize - nameX - 2 * ROW_MARGIN;
 				String name = displayName(stack);
-				if (this.fontRendererObj.getStringWidth(name) > nameWidth) {
-					name = this.fontRendererObj.trimStringToWidth(name, nameWidth - this.fontRendererObj.getStringWidth("..."))
+				if (this.fontRenderer.getStringWidth(name) > nameWidth) {
+					name = this.fontRenderer.trimStringToWidth(name, nameWidth - this.fontRenderer.getStringWidth("..."))
 						+ "...";
 				}
-				this.fontRendererObj.drawString(name, nameX, slot.yPos + 4, TEXT_COLOR);
+				this.fontRenderer.drawString(name, nameX, slot.yPos + 4, TEXT_COLOR);
 			}
 		}
 	}

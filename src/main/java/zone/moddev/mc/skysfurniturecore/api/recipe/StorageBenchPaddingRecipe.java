@@ -24,7 +24,7 @@ public final class StorageBenchPaddingRecipe extends ShapelessOreRecipe {
 	 * @param colour required carpet and output upholstery color
 	 */
 	public StorageBenchPaddingRecipe(Block bench, PaddedBenchColour colour) {
-		super(ItemBlockStorageBench.paddedStack(bench, colour), new ItemStack(bench, 1, OreDictionary.WILDCARD_VALUE),
+		super(null, ItemBlockStorageBench.paddedStack(bench, colour), new ItemStack(bench, 1, OreDictionary.WILDCARD_VALUE),
 			new ItemStack(Blocks.CARPET, 1, colour.getCarpetMetadata()));
 		this.bench = Item.getItemFromBlock(bench);
 	}

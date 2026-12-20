@@ -50,6 +50,6 @@ public final class SurfaceRenderRegistry {
 	 * @return the registered renderer, or null so the caller can use its generic rendering fallback
 	 */
 	public static synchronized Renderer get(ItemStack stack) {
-		return stack == null || stack.stackSize <= 0 ? null : RENDERERS.get(stack.getItem());
+		return stack == null || stack.getCount() <= 0 ? null : RENDERERS.get(stack.getItem());
 	}
 }

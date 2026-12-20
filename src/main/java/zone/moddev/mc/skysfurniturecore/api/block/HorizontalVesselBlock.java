@@ -1,5 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.block;
 
+import net.minecraft.util.EnumHand;
 import zone.moddev.mc.skysfurniturecore.api.geometry.FurnitureBounds;
 import zone.moddev.mc.skysfurniturecore.api.vessel.VesselDefinition;
 
@@ -10,7 +11,6 @@ import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -48,14 +48,14 @@ public abstract class HorizontalVesselBlock extends StorageBarrelBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		EnumFacing barrelFacing = placer == null ? EnumFacing.SOUTH : placer.getHorizontalFacing();
 		return this.getDefaultState().withProperty(FACING, barrelFacing);
 	}
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3));
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3));
 	}
 
 	@Override
@@ -84,7 +84,7 @@ public abstract class HorizontalVesselBlock extends StorageBarrelBlock {
 	}
 
 	@Override
-	public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, World worldIn, BlockPos pos) {
+	public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos) {
 		return this.getBox(blockState);
 	}
 

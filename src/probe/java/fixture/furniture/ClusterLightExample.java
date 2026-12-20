@@ -1,5 +1,6 @@
 package fixture.furniture;
 
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.apache.logging.log4j.LogManager;
 
 import zone.moddev.mc.skysfurniturecore.api.lighting.ClusterLightMountBlock;
@@ -29,7 +30,6 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
-import net.minecraftforge.fml.common.registry.GameRegistry;
 
 /** A different content mod uses sea lanterns, a six-source capacity and its own activation choices. */
 @Mod(modid = "coreclusterexample", version = "1", dependencies = "required-after:skysfurniturecore")
@@ -88,7 +88,7 @@ public final class ClusterLightExample {
 	@Mod.EventHandler
 	public void start(FMLServerStartedEvent event) {
 		require(!Loader.isModLoaded("ironagefurniture"), "Run this example without IAF");
-		this.world = FMLCommonHandler.instance().getMinecraftServerInstance().worldServerForDimension(0);
+		this.world = FMLCommonHandler.instance().getMinecraftServerInstance().getWorld(0);
 		FakePlayer player = FakePlayerFactory.getMinecraft(this.world);
 		BlockPos pos = new BlockPos(96, 90, 96);
 		this.world.setBlockState(pos.down(), Blocks.STONE.getDefaultState(), 2);
@@ -108,16 +108,16 @@ public final class ClusterLightExample {
 					for (int count = 4; count <= 6; count++) {
 						ItemStack source = new ItemStack(Blocks.SEA_LANTERN, 2);
 						require(this.click(pos, player, hand, source), "Add another source");
-						require(source.stackSize == (creative ? 2 : 1), "Exact source consumption");
+						require(source.getCount() == (creative ? 2 : 1), "Exact source consumption");
 						this.expect(pos, this.groups[1][count - 1], facing);
 					}
 
 					java.util.List<ItemStack> drops = this.groups[1][5].getDrops(this.world, pos, this.world.getBlockState(pos), 0);
 					require(drops.size() == 2 && drops.get(1).getItem() == Item.getItemFromBlock(Blocks.SEA_LANTERN)
-						&& drops.get(1).stackSize == 6, "Six-source drops");
+						&& drops.get(1).getCount() == 6, "Six-source drops");
 					require(this.click(pos, player, hand, null), "Take the complete group");
 					this.expect(pos, this.holder, facing);
-					require(creative || player.getHeldItem(hand).stackSize == 6, "Exact source retrieval");
+					require(creative || player.getHeldItem(hand).getCount() == 6, "Exact source retrieval");
 					this.place(pos, this.groups[0][2], facing);
 					require(this.click(pos, player, hand, new ItemStack(Items.SNOWBALL)), "Custom item activation");
 					this.expect(pos, this.groups[1][2], facing);
@@ -126,8 +126,8 @@ public final class ClusterLightExample {
 		}
 
 		player.capabilities.isCreativeMode = false;
-		player.setHeldItem(EnumHand.MAIN_HAND, null);
-		player.setHeldItem(EnumHand.OFF_HAND, null);
+		player.setHeldItem(EnumHand.MAIN_HAND, ItemStack.EMPTY);
+		player.setHeldItem(EnumHand.OFF_HAND, ItemStack.EMPTY);
 		this.powered = pos.east(4);
 		this.world.setBlockState(this.powered.down(), Blocks.REDSTONE_BLOCK.getDefaultState(), 2);
 		this.place(this.powered, this.groups[0][2], EnumFacing.WEST);
@@ -148,9 +148,9 @@ public final class ClusterLightExample {
 	}
 
 	private boolean click(BlockPos pos, FakePlayer player, EnumHand hand, ItemStack held) {
-		player.setHeldItem(hand, held);
+		player.setHeldItem(hand, held == null ? ItemStack.EMPTY : held);
 		IBlockState state = this.world.getBlockState(pos);
-		return state.getBlock().onBlockActivated(this.world, pos, state, player, hand, held, EnumFacing.UP, .5F, .5F, .5F);
+		return state.getBlock().onBlockActivated(this.world, pos, state, player, hand, EnumFacing.UP, .5F, .5F, .5F);
 	}
 
 	private void place(BlockPos pos, Block block, EnumFacing facing) {
@@ -164,7 +164,7 @@ public final class ClusterLightExample {
 
 	private static Block register(String name, Block block) {
 		block.setRegistryName("coreclusterexample", name);
-		GameRegistry.register(block);
+		ForgeRegistries.BLOCKS.register(block);
 		return block;
 	}
 

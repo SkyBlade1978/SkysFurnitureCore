@@ -23,7 +23,7 @@ public final class MatchingUpholsteryRecipe extends ShapelessOreRecipe {
 	 * @param result upgraded furniture block
 	 */
 	public MatchingUpholsteryRecipe(Block source, Block result) {
-		super(new ItemStack(result), new ItemStack(source, 1, OreDictionary.WILDCARD_VALUE),
+		super(null, new ItemStack(result), new ItemStack(source, 1, OreDictionary.WILDCARD_VALUE),
 				new ItemStack(source, 1, OreDictionary.WILDCARD_VALUE));
 		this.source = Item.getItemFromBlock(source);
 		this.result = result;
@@ -48,6 +48,6 @@ public final class MatchingUpholsteryRecipe extends ShapelessOreRecipe {
 			if (stack != null && stack.getItem() == source)
 				return UpholsteryColourHelper.createStack(result, 1, UpholsteryColourHelper.getColour(stack));
 		}
-		return null;
+		return ItemStack.EMPTY;
 	}
 }

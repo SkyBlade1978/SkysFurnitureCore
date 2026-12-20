@@ -3,6 +3,8 @@ package zone.moddev.mc.skysfurniturecore.client.render;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.google.common.collect.ImmutableMap;
+
 import zone.moddev.mc.skysfurniturecore.api.block.ShelvingUnitBlock;
 import zone.moddev.mc.skysfurniturecore.api.block.WallShelfBlock.ShelfContentKind;
 import zone.moddev.mc.skysfurniturecore.api.storage.ShelvingUnitTile;
@@ -24,6 +26,7 @@ import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.init.Items;
+import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -65,6 +68,7 @@ public final class TileEntityShelvingUnitRenderer extends TileEntitySpecialRende
 	private final MaterialShelfRenderer materials = new MaterialShelfRenderer();
 	private final GemShelfRenderer gems = new GemShelfRenderer();
 	private final VanillaShelfBlockRenderer vanillaBlocks = new VanillaShelfBlockRenderer();
+	private final Map<EnumDyeColor, ModelResourceLocation> bedModels = new EnumMap<>(EnumDyeColor.class);
 	private final Map<VanillaShelfDisplay, ModelResourceLocation> displayModels =
 		new EnumMap<>(VanillaShelfDisplay.class);
 
@@ -175,6 +179,17 @@ public final class TileEntityShelvingUnitRenderer extends TileEntitySpecialRende
 			}
 
 			String path = display.getModelPath();
+			if (display == VanillaShelfDisplay.BED) {
+				IModel bed = loadModel(path);
+				for (EnumDyeColor colour : EnumDyeColor.values()) {
+					ModelResourceLocation key = modelKey(path + "_" + colour.getName());
+					String wool = "minecraft:blocks/wool_colored_" + colour.getName();
+					event.getModelRegistry().putObject(key, bakeModel(bed.retexture(ImmutableMap.of("red", wool))));
+					this.bedModels.put(colour, key);
+				}
+				continue;
+			}
+
 			ModelResourceLocation key = modelKey(path);
 			bakeModel(event, path, key);
 			this.displayModels.put(display, key);
@@ -206,7 +221,7 @@ public final class TileEntityShelvingUnitRenderer extends TileEntitySpecialRende
 	public static IModel loadModel(String model) {
 		ResourceLocation supplied = model.contains(":") ? new ResourceLocation(model)
 			: new ResourceLocation(SkysFurnitureCore.MODID, model);
-		ResourceLocation path = new ResourceLocation(supplied.getResourceDomain(), "block/" + supplied.getResourcePath());
+		ResourceLocation path = new ResourceLocation(supplied.getNamespace(), "block/" + supplied.getPath());
 		try {
 			return ModelLoaderRegistry.getModel(path);
 		} catch (Exception failure) {
@@ -228,8 +243,8 @@ public final class TileEntityShelvingUnitRenderer extends TileEntitySpecialRende
 	}
 
 	@Override
-	public void renderTileEntityAt(ShelvingUnitTile tile, double x, double y, double z,
-			float partialTicks, int destroyStage) {
+	public void render(ShelvingUnitTile tile, double x, double y, double z,
+			float partialTicks, int destroyStage, float alpha) {
 		float shelfYaw = tile.getFacing().getOpposite().getHorizontalAngle();
 		for (ShelfLevel level : tile.getLevels()) {
 			this.renderLevel(tile, level, x, y, z, shelfYaw, partialTicks);
@@ -240,9 +255,9 @@ public final class TileEntityShelvingUnitRenderer extends TileEntitySpecialRende
 	private void renderLabel(ShelvingUnitTile tile, int levelIndex, double x, double y, double z, float yaw) {
 		ShelfLevel level = tile.getLevel(levelIndex);
 		FurnitureLabelRenderer.render(level.getLabel(),
-			x + 0.5D + level.getSurfaceOffsetX() + ((ShelvingUnitBlock)tile.getBlockType()).getShelvingDefinition().getDepth() / 2 * tile.getFacing().getFrontOffsetX(),
+			x + 0.5D + level.getSurfaceOffsetX() + ((ShelvingUnitBlock)tile.getBlockType()).getShelvingDefinition().getDepth() / 2 * tile.getFacing().getXOffset(),
 			y + ((ShelvingUnitBlock)tile.getBlockType()).getLabelHeight(levelIndex),
-			z + 0.5D + level.getSurfaceOffsetZ() + ((ShelvingUnitBlock)tile.getBlockType()).getShelvingDefinition().getDepth() / 2 * tile.getFacing().getFrontOffsetZ(), yaw, 1);
+			z + 0.5D + level.getSurfaceOffsetZ() + ((ShelvingUnitBlock)tile.getBlockType()).getShelvingDefinition().getDepth() / 2 * tile.getFacing().getZOffset(), yaw, 1);
 	}
 
 	private void renderLevel(ShelvingUnitTile tile, ShelfLevel level,
@@ -373,7 +388,7 @@ public final class TileEntityShelvingUnitRenderer extends TileEntitySpecialRende
 
 		boolean hasSeparateModel = TrophyShelfRenderer.usesArmourLayer(display)
 			|| display == VanillaShelfDisplay.ELYTRA || display == VanillaShelfDisplay.BANNER;
-		renderBoardModel(hasSeparateModel ? this.modelStack : stack, this.displayModels.get(display), placement);
+		renderBoardModel(hasSeparateModel ? this.modelStack : stack, displayModel(display, stack), placement);
 		if (client.world != null) {
 			TravelShelfRenderer.render(display, context, stack, placement);
 			this.trophies.render(display, client.world, stack, placement, context.partialTicks);
@@ -381,18 +396,24 @@ public final class TileEntityShelvingUnitRenderer extends TileEntitySpecialRende
 		return true;
 	}
 
+	private ModelResourceLocation displayModel(VanillaShelfDisplay display, ItemStack stack) {
+		return display == VanillaShelfDisplay.BED
+			? this.bedModels.get(EnumDyeColor.byMetadata(stack.getMetadata()))
+			: this.displayModels.get(display);
+	}
+
 	private void renderShelfObject(ItemStack stack, VanillaShelfDisplay display, ShelfLayout.Placement placement, BlockPos pos) {
 		if (display.usesBlockModel()) {
 			this.vanillaBlocks.render(display, stack, placement.bounds, pos);
 		} else {
-			renderBoardModel(stack, this.displayModels.get(display), placement);
+			renderBoardModel(stack, displayModel(display, stack), placement);
 		}
 	}
 
 	void renderProduce(ItemStack stack, ShelfLayout.Placement placement) {
 		VanillaShelfDisplay display = VanillaShelfDisplay.find(stack);
 		if (display != null && SurfaceRenderRegistry.get(stack) == null) {
-			renderBoardModel(stack, this.displayModels.get(display), placement);
+			renderBoardModel(stack, displayModel(display, stack), placement);
 		} else {
 			renderArrangementStack(stack, placement);
 		}
@@ -480,7 +501,7 @@ public final class TileEntityShelvingUnitRenderer extends TileEntitySpecialRende
 			double scale = level.getBottleScale(bottle);
 			GlStateManager.pushMatrix();
 			try {
-				GlStateManager.translate(offset.xCoord, 0, offset.zCoord);
+				GlStateManager.translate(offset.x, 0, offset.z);
 				GlStateManager.scale(scale, scale, scale);
 				SurfaceDisplayRenderHelper.renderSurfaceItem(bottle, new SurfaceRenderContext(0, 0, 0, 0, 0.04D, 0, 0, yaw));
 			} finally {

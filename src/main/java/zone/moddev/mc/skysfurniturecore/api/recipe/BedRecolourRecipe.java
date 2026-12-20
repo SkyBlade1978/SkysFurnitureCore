@@ -23,7 +23,7 @@ public final class BedRecolourRecipe extends ShapelessOreRecipe {
 	 * @param bed registered bed block
 	 */
 	public BedRecolourRecipe(Block bed) {
-		super(new ItemStack(bed), new ItemStack(bed, 1, OreDictionary.WILDCARD_VALUE),
+		super(null, new ItemStack(bed), new ItemStack(bed, 1, OreDictionary.WILDCARD_VALUE),
 				new ItemStack(Blocks.CARPET, 1, OreDictionary.WILDCARD_VALUE));
 		this.bed = bed;
 	}
@@ -34,7 +34,7 @@ public final class BedRecolourRecipe extends ShapelessOreRecipe {
 
 	@Override public ItemStack getCraftingResult(InventoryCrafting inventory) {
 		UpholsteryColour colour = carpetColour(inventory);
-		return colour == null ? null : UpholsteryColourHelper.createStack(bed, 1, colour);
+		return colour == null ? ItemStack.EMPTY : UpholsteryColourHelper.createStack(bed, 1, colour);
 	}
 
 	private UpholsteryColour carpetColour(InventoryCrafting inventory) {

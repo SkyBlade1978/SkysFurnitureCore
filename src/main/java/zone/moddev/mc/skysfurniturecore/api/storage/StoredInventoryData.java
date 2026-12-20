@@ -31,17 +31,21 @@ public final class StoredInventoryData {
 		this.readList(data.getTagList(key + "Unresolved", 10), size, slot, setSlot, true);
 	}
 
+	private static boolean empty(ItemStack stack) {
+		return stack == null || stack.isEmpty();
+	}
+
 	private void readList(NBTTagList items, int size, IntFunction<ItemStack> slot,
 			BiConsumer<Integer, ItemStack> setSlot, boolean allowOtherSlot) {
 		for (int i = 0; i < items.tagCount(); i++) {
 			NBTTagCompound saved = items.getCompoundTagAt(i);
-			ItemStack stack = ItemStack.loadItemStackFromNBT(saved);
+			ItemStack stack = new ItemStack(saved);
 			int index = saved.getByte("Slot") & 255;
-			if (allowOtherSlot && (index >= size || slot.apply(index) != null)) {
-				for (index = 0; index < size && slot.apply(index) != null; index++) { }
+			if (allowOtherSlot && (index >= size || !empty(slot.apply(index)))) {
+				for (index = 0; index < size && !empty(slot.apply(index)); index++) { }
 			}
 
-			if (stack != null && stack.getItem() != null && index < size && slot.apply(index) == null) {
+			if (!stack.isEmpty() && index < size && empty(slot.apply(index))) {
 				setSlot.accept(index, stack);
 				this.restoredItems |= allowOtherSlot;
 			} else {
@@ -77,7 +81,7 @@ public final class StoredInventoryData {
 		NBTTagList items = new NBTTagList();
 		for (int i = 0; i < size; i++) {
 			ItemStack stack = slot.apply(i);
-			if (stack != null) {
+			if (!empty(stack)) {
 				NBTTagCompound saved = stack.writeToNBT(new NBTTagCompound());
 				saved.setByte("Slot", (byte)i);
 				items.appendTag(saved);

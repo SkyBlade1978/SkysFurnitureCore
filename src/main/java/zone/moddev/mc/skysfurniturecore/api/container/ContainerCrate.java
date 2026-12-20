@@ -97,36 +97,36 @@ public final class ContainerCrate extends Container {
 
 	@Override
 	public ItemStack slotClick(int slot, int button, ClickType click, EntityPlayer player) {
-		return this.canInteractWith(player) ? super.slotClick(slot, button, click, player) : null;
+		return this.canInteractWith(player) ? super.slotClick(slot, button, click, player) : ItemStack.EMPTY;
 	}
 
 	@Override
 	public ItemStack transferStackInSlot(EntityPlayer player, int index) {
 		if (!this.canInteractWith(player)) {
-			return null;
+			return ItemStack.EMPTY;
 		}
 		Slot slot = this.inventorySlots.get(index);
 		ItemStack stack = slot.getStack();
-		if (stack == null) {
-			return null;
+		if (stack.isEmpty()) {
+			return ItemStack.EMPTY;
 		}
 
 		ItemStack original = stack.copy();
 		int slots = this.crate.getInventory().getSizeInventory();
 		if (index < slots) {
 			if (!this.mergeItemStack(stack, slots, this.inventorySlots.size(), true)) {
-				return null;
+				return ItemStack.EMPTY;
 			}
 		} else if (ItemBlockCrate.isPacked(stack) || !this.mergeItemStack(stack, 0, slots, false)) {
-			return null;
+			return ItemStack.EMPTY;
 		}
 
-		if (stack.stackSize == 0) {
-			slot.putStack(null);
+		if (stack.getCount() == 0) {
+			slot.putStack(ItemStack.EMPTY);
 		} else {
 			slot.onSlotChanged();
 		}
-		slot.onPickupFromSlot(player, stack);
+		slot.onTake(player, stack);
 		return original;
 	}
 }

@@ -77,7 +77,7 @@ public final class FurnitureLabelRenderer {
 	}
 
 	private static void renderText(String line) {
-		FontRenderer font = Minecraft.getMinecraft().fontRendererObj;
+		FontRenderer font = Minecraft.getMinecraft().fontRenderer;
 		int width = font.getStringWidth(line);
 		double scale = Math.min(0.009D, 0.62D / Math.max(width, 1));
 		boolean lightingEnabled = GL11.glIsEnabled(GL11.GL_LIGHTING);

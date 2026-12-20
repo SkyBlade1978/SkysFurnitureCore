@@ -25,12 +25,13 @@ public final class ItemBlockGridStorage extends ItemBlock {
 	}
 
 	@Override
-	public EnumActionResult onItemUse(ItemStack stack, EntityPlayer player, World world, BlockPos pos,
+	public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos,
 			EnumHand hand, EnumFacing side, float x, float y, float z) {
+		ItemStack stack = player.getHeldItem(hand);
 		BlockPos origin = world.getBlockState(pos).getBlock().isReplaceable(world, pos) ? pos : pos.offset(side);
 		GridStorageBlock block = (GridStorageBlock)this.block;
 		EnumFacing facing = player.getHorizontalFacing().getOpposite();
-		if (stack.stackSize <= 0 || !block.canPlaceStructure(world, origin, facing, player, side, stack)) {
+		if (stack.getCount() <= 0 || !block.canPlaceStructure(world, origin, facing, player, side, stack)) {
 			return EnumActionResult.FAIL;
 		}
 		if (!block.placeStructure(world, origin, facing, player, stack)) {
@@ -38,7 +39,7 @@ public final class ItemBlockGridStorage extends ItemBlock {
 		}
 		IBlockState state = block.getDefaultState();
 		world.playSound(player, origin, block.getSoundType(state, world, origin, player).getPlaceSound(), SoundCategory.BLOCKS, 1, 0.8F);
-		if (!player.capabilities.isCreativeMode) stack.stackSize--;
+		if (!player.capabilities.isCreativeMode) stack.shrink(1);
 		return EnumActionResult.SUCCESS;
 	}
 }

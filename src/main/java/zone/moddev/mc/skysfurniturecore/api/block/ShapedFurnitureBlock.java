@@ -1,5 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.block;
 
+import net.minecraft.util.EnumHand;
 import java.util.List;
 
 import zone.moddev.mc.skysfurniturecore.api.geometry.FurnitureBounds;
@@ -10,7 +11,6 @@ import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -49,7 +49,7 @@ public abstract class ShapedFurnitureBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta));
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta));
 	}
 
 	@Override
@@ -64,7 +64,7 @@ public abstract class ShapedFurnitureBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float x, float y,
-			float z, int meta, EntityLivingBase placer, ItemStack stack) {
+			float z, int meta, EntityLivingBase placer, EnumHand hand) {
 		return this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing());
 	}
 
@@ -76,7 +76,7 @@ public abstract class ShapedFurnitureBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter,
-			List<AxisAlignedBB> boxes, Entity entity) {
+			List<AxisAlignedBB> boxes, Entity entity, boolean isActualState) {
 		addCollisionBoxToList(pos, filter, boxes, this.getBoundingBox(state, world, pos));
 	}
 

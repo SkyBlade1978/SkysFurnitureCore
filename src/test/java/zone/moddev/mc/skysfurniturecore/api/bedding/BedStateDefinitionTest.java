@@ -47,7 +47,7 @@ public class BedStateDefinitionTest {
 			assertEquals(metadata, states.encode(decoded));
 			assertEquals(End.values()[metadata / 4 % 2], decoded.getValue(part));
 			assertEquals(Side.values()[metadata / 8], decoded.getValue(side));
-			assertEquals(EnumFacing.getHorizontal(metadata % 4), decoded.getValue(zone.moddev.mc.skysfurniturecore.api.seating.HorizontalFurnitureBlock.FACING));
+			assertEquals(EnumFacing.byHorizontalIndex(metadata % 4), decoded.getValue(zone.moddev.mc.skysfurniturecore.api.seating.HorizontalFurnitureBlock.FACING));
 		}
 	}
 

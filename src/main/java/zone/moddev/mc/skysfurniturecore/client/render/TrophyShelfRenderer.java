@@ -99,7 +99,7 @@ final class TrophyShelfRenderer {
 	}
 
 	private void renderBanner(ItemStack stack) {
-		this.banner.setItemValues(stack);
+		this.banner.setItemValues(stack, true);
 		ResourceLocation texture = BannerTextures.BANNER_DESIGNS.getResourceLocation(this.banner.getPatternResourceLocation(),
 			this.banner.getPatternList(), this.banner.getColorList());
 		if (texture == null) {
@@ -231,7 +231,7 @@ final class TrophyShelfRenderer {
 		}
 		GameProfile profile = this.legacyOwners.getIfPresent(name);
 		if (profile == null) {
-			profile = TileEntitySkull.updateGameprofile(new GameProfile(null, name));
+			profile = TileEntitySkull.updateGameProfile(new GameProfile(null, name));
 			this.legacyOwners.put(name, profile);
 		}
 		return profile;

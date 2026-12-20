@@ -54,12 +54,12 @@ public final class CoreBarrelScreen extends GuiContainer {
 
 	@Override
 	protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-		this.fontRendererObj.drawString(I18n.format(this.tile.getContainerNameKey()), 8, 9, 0x333333);
+		this.fontRenderer.drawString(I18n.format(this.tile.getContainerNameKey()), 8, 9, 0x333333);
 		FluidStack fluid = this.tile.getFluid();
 		String contents = fluid == null ? text("empty") : FluidAgingRegistry.getDisplayName(fluid) + "  " + fluid.amount + " mB";
-		this.fontRendererObj.drawString(contents, 8, 28, 0x333333);
+		this.fontRenderer.drawString(contents, 8, 28, 0x333333);
 		String status = this.tile.getBatchStatus();
-		if (!status.isEmpty()) this.fontRendererObj.drawString(text(status), 8, 116, 0x333333);
+		if (!status.isEmpty()) this.fontRenderer.drawString(text(status), 8, 116, 0x333333);
 	}
 
 	@Override

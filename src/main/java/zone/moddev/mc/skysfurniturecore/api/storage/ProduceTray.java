@@ -66,7 +66,7 @@ public final class ProduceTray {
 	public boolean offer(ItemStack stack, boolean simulate) {
 		int capacity = capacity(stack);
 		if (capacity == 0 || this.unresolved != null || this.contents != null
-				&& (this.contents.stackSize >= capacity || !ItemHandlerHelper.canItemStacksStack(this.contents, stack))) {
+				&& (this.contents.getCount() >= capacity || !ItemHandlerHelper.canItemStacksStack(this.contents, stack))) {
 			return false;
 		}
 
@@ -74,7 +74,7 @@ public final class ProduceTray {
 			if (this.contents == null) {
 				this.contents = ItemHandlerHelper.copyStackWithSize(stack, 1);
 			} else {
-				this.contents.stackSize++;
+				this.contents.grow(1);
 			}
 		}
 		return true;
@@ -100,7 +100,9 @@ public final class ProduceTray {
 	 * Removes one stored item; callers return it and synchronize the owning furniture.
 	 */
 	public void removeOne() {
-		if (this.contents != null && --this.contents.stackSize == 0) {
+		if (this.contents == null) return;
+		this.contents.shrink(1);
+		if (this.contents.isEmpty()) {
 			this.contents = null;
 		}
 	}
@@ -129,8 +131,8 @@ public final class ProduceTray {
 		ProduceTray tray = new ProduceTray(tag.getString(WOOD_TAG));
 		if (tag.hasKey(CONTENTS_TAG, 10)) {
 			NBTTagCompound raw = tag.getCompoundTag(CONTENTS_TAG);
-			tray.contents = ItemStack.loadItemStackFromNBT(raw);
-			if (tray.contents == null || tray.contents.getItem() == null || tray.contents.stackSize <= 0) {
+			tray.contents = new ItemStack(raw);
+			if (tray.contents == null || tray.contents.getItem() == null || tray.contents.getCount() <= 0) {
 				tray.contents = null;
 				tray.unresolved = raw.copy();
 			}

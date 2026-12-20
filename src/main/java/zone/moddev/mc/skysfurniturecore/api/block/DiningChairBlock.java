@@ -13,7 +13,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -50,15 +49,15 @@ public abstract class DiningChairBlock extends ChairBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
-		return super.getStateForPlacement(world, pos, side, hitX, hitY, hitZ, meta, placer, stack)
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
+		return super.getStateForPlacement(world, pos, side, hitX, hitY, hitZ, meta, placer, hand)
 			.withProperty(TUCKED, false);
 	}
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
 		return this.getDefaultState()
-			.withProperty(FACING, EnumFacing.getHorizontal(meta & 3))
+			.withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3))
 			.withProperty(TUCKED, (meta & 4) != 0);
 	}
 
@@ -70,7 +69,7 @@ public abstract class DiningChairBlock extends ChairBlock {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
 		boolean tucked = state.getValue(TUCKED);
 
 		if (player.isSneaking()) {
@@ -89,17 +88,17 @@ public abstract class DiningChairBlock extends ChairBlock {
 			return true;
 		}
 
-		super.onBlockActivated(world, pos, state, player, hand, heldItem, side, hitX, hitY, hitZ);
+		super.onBlockActivated(world, pos, state, player, hand, side, hitX, hitY, hitZ);
 		return true;
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changedBlock) {
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changedBlock, BlockPos fromPos) {
 		if (!world.isRemote && state.getValue(TUCKED) && !this.isFacingDiningTable(world, pos, state)) {
 			world.setBlockState(pos, state.withProperty(TUCKED, false), 3);
 		}
 
-		super.neighborChanged(state, world, pos, changedBlock);
+		super.neighborChanged(state, world, pos, changedBlock, fromPos);
 	}
 
 	private boolean isFacingDiningTable(World world, BlockPos pos, IBlockState state) {
@@ -115,7 +114,7 @@ public abstract class DiningChairBlock extends ChairBlock {
 
 	@Override
 	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB entityBox,
-			List<AxisAlignedBB> collidingBoxes, Entity entity) {
+			List<AxisAlignedBB> collidingBoxes, Entity entity, boolean isActualState) {
 		if (entity instanceof FurnitureSeat) {
 			return;
 		}
@@ -140,8 +139,8 @@ public abstract class DiningChairBlock extends ChairBlock {
 		}
 
 		EnumFacing towardTable = facing.getOpposite();
-		return rotated.offset(towardTable.getFrontOffsetX() * this.getSeatDefinition().getTuckDistance(), 0,
-			towardTable.getFrontOffsetZ() * this.getSeatDefinition().getTuckDistance());
+		return rotated.offset(towardTable.getXOffset() * this.getSeatDefinition().getTuckDistance(), 0,
+			towardTable.getZOffset() * this.getSeatDefinition().getTuckDistance());
 	}
 
 }

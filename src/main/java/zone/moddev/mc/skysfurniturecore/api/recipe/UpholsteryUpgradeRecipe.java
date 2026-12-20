@@ -26,7 +26,7 @@ public final class UpholsteryUpgradeRecipe extends ShapelessOreRecipe {
 	 * @param colour required upholstery/carpet color
 	 */
 	public UpholsteryUpgradeRecipe(Block source, Block result, ItemStack planks, UpholsteryColour colour) {
-		super(UpholsteryColourHelper.createStack(result, 1, colour),
+		super(null, UpholsteryColourHelper.createStack(result, 1, colour),
 				new ItemStack(source, 1, OreDictionary.WILDCARD_VALUE), planks,
 				new ItemStack(Blocks.CARPET, 1, colour.getCarpetMetadata()));
 		this.source = Item.getItemFromBlock(source);
@@ -44,6 +44,6 @@ public final class UpholsteryUpgradeRecipe extends ShapelessOreRecipe {
 	}
 
 	@Override public ItemStack getCraftingResult(InventoryCrafting inventory) {
-		return matches(inventory, null) ? getRecipeOutput().copy() : null;
+		return matches(inventory, null) ? getRecipeOutput().copy() : ItemStack.EMPTY;
 	}
 }

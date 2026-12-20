@@ -20,9 +20,9 @@ public class SurfaceEffectContextTest {
 			SurfaceEffectRegistry.Context context = new SurfaceEffectRegistry.Context(null, new Vec3d(20, 40, 60), quarterTurn * 90, .8, .7, new Random(1),
 					SurfaceEffectRegistry.Location.SHELF_ARRANGEMENT);
 			Vec3d actual = context.at(point);
-			assertEquals(positions[quarterTurn][0], actual.xCoord, .00000001);
-			assertEquals(40.293125, actual.yCoord, .00000001);
-			assertEquals(positions[quarterTurn][1], actual.zCoord, .00000001);
+			assertEquals(positions[quarterTurn][0], actual.x, .00000001);
+			assertEquals(40.293125, actual.y, .00000001);
+			assertEquals(positions[quarterTurn][1], actual.z, .00000001);
 		}
 	}
 }

@@ -1,5 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.container;
 
+import net.minecraft.util.NonNullList;
 import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 import zone.moddev.mc.skysfurniturecore.api.vessel.BarrelBulkStorage;
 
@@ -47,7 +48,8 @@ public final class ContainerBulkBarrel extends Container {
 		this.count = storage.getCount();
 		this.capacity = storage.getCapacity();
 		InventoryBasic display = new InventoryBasic("bulk_barrel", false, 1);
-		display.setInventorySlotContents(0, storage.getStack());
+		ItemStack sample = storage.getStack();
+		if (sample != null) display.setInventorySlotContents(0, sample);
 		this.addSlotToContainer(new Slot(display, 0, 12, 28) {
 			@Override
 			public boolean isItemValid(ItemStack stack) {
@@ -94,14 +96,14 @@ public final class ContainerBulkBarrel extends Container {
 
 	@Override
 	public ItemStack slotClick(int slot, int button, ClickType click, EntityPlayer player) {
-		return null;
+		return ItemStack.EMPTY;
 	}
 
 	@Override
 	public void addListener(IContainerListener listener) {
 		super.addListener(listener);
-		listener.sendProgressBarUpdate(this, COUNT, this.count);
-		listener.sendProgressBarUpdate(this, CAPACITY, this.capacity);
+		listener.sendWindowProperty(this, COUNT, this.count);
+		listener.sendWindowProperty(this, CAPACITY, this.capacity);
 	}
 
 	@Override
@@ -112,7 +114,7 @@ public final class ContainerBulkBarrel extends Container {
 		if (current != this.count) {
 			this.count = current;
 			for (IContainerListener listener : this.listeners) {
-				listener.sendProgressBarUpdate(this, COUNT, current);
+				listener.sendWindowProperty(this, COUNT, current);
 			}
 		}
 	}
@@ -136,23 +138,25 @@ public final class ContainerBulkBarrel extends Container {
 
 		BarrelBulkStorage storage = this.barrel.getBulkStorage();
 		ItemStack requested = storage.withdraw(action == TAKE_ONE ? 1 : Integer.MAX_VALUE, true);
-		ItemStack[] inventory = player.inventory.mainInventory;
-		ItemStack[] before = new ItemStack[inventory.length];
-		for (int slot = 0; slot < inventory.length; slot++) {
-			before[slot] = ItemStack.copyItemStack(inventory[slot]);
+		if (requested == null || requested.isEmpty()) return false;
+
+		NonNullList<ItemStack> inventory = player.inventory.mainInventory;
+		ItemStack[] before = new ItemStack[inventory.size()];
+		for (int slot = 0; slot < inventory.size(); slot++) {
+			before[slot] = inventory.get(slot).copy();
 		}
 
 		ItemStack remainder = ItemHandlerHelper.insertItemStacked(new PlayerMainInvWrapper(player.inventory), requested, false);
-		int taken = requested.stackSize - (remainder == null ? 0 : remainder.stackSize);
+		int taken = requested.getCount() - remainder.getCount();
 		if (taken <= 0) {
 			return false;
 		}
 
 		storage.withdraw(taken, false);
 		EntityPlayerMP serverPlayer = (EntityPlayerMP)player;
-		for (int slot = 0; slot < inventory.length; slot++) {
-			if (!ItemStack.areItemStacksEqual(before[slot], inventory[slot])) {
-				serverPlayer.connection.sendPacket(new SPacketSetSlot(-2, slot, inventory[slot]));
+		for (int slot = 0; slot < inventory.size(); slot++) {
+			if (!ItemStack.areItemStacksEqual(before[slot], inventory.get(slot))) {
+				serverPlayer.connection.sendPacket(new SPacketSetSlot(-2, slot, inventory.get(slot)));
 			}
 		}
 

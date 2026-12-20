@@ -18,7 +18,7 @@ public class FlowerContainerTile extends TileEntity {
 	 * @return whether a plant is present
 	 */
 	public boolean hasPlant() {
-		return this.plant != null && this.plant.stackSize > 0;
+		return this.plant != null && this.plant.getCount() > 0;
 	}
 
 	/**
@@ -37,7 +37,7 @@ public class FlowerContainerTile extends TileEntity {
 		this.plant = plantStack == null ? null : plantStack.copy();
 
 		if (this.plant != null) {
-			this.plant.stackSize = 1;
+			this.plant.setCount(1);
 		}
 
 		this.markForUpdate();
@@ -59,7 +59,7 @@ public class FlowerContainerTile extends TileEntity {
 		super.readFromNBT(compound);
 
 		if (compound.hasKey("Plant")) {
-			this.plant = ItemStack.loadItemStackFromNBT(compound.getCompoundTag("Plant"));
+			this.plant = new ItemStack(compound.getCompoundTag("Plant"));
 		} else {
 			this.plant = null;
 		}

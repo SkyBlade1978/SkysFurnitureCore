@@ -1,7 +1,7 @@
 # Setup and registration
 
 Core's mod ID is `skysfurniturecore`. The current development version is
-`0.1.0.110021`; its build settings are in
+`0.1.0.112021`; its build settings are in
 [`gradle.properties`](../gradle.properties). Use a Core build for the same
 Minecraft version, Forge environment and mappings as your content project.
 
@@ -18,19 +18,19 @@ repositories {
 }
 
 dependencies {
-    implementation 'zone.moddev.mc:skys-furniture-core:0.1.0.110021:deobf'
+    implementation 'zone.moddev.mc:skys-furniture-core:0.1.0.112021:deobf'
 }
 ```
 
 Set `furnitureCoreMavenUrl` to the repository containing that version. For
 local development, build Core and use `publishToMavenLocal`, then resolve it
 from `mavenLocal()` instead. A file dependency on
-`build/libs-dev/skys-furniture-core-0.1.0.110021-deobf.jar` is another option
+`build/libs-dev/skys-furniture-core-0.1.0.112021-deobf.jar` is another option
 when working with a sibling checkout; build that JAR before compiling the
 content project.
 
 Add a required Forge dependency to your mod declaration. For the current API,
-the dependency string is `required-after:skysfurniturecore@[0.1.0.110021,0.2)`.
+the dependency string is `required-after:skysfurniturecore@[0.1.0.112021,0.2)`.
 This establishes load order and prevents a content mod from starting without
 Core. The players' installation needs the Core runtime JAR alongside your
 content mod on both the client and dedicated server.
@@ -57,8 +57,8 @@ ChairBlock chair = FurnitureBlocks.chair(
     new ResourceLocation("examplefurniture", "oak_chair"),
     CreativeTabs.DECORATIONS, Material.WOOD, seat);
 
-GameRegistry.register(chair);
-GameRegistry.register(new ItemBlock(chair).setRegistryName(chair.getRegistryName()));
+ForgeRegistries.BLOCKS.register(chair);
+ForgeRegistries.ITEMS.register(new ItemBlock(chair).setRegistryName(chair.getRegistryName()));
 ```
 
 `FurnitureBlocks` is in `zone.moddev.mc.skysfurniturecore.api`; the seat types
@@ -152,17 +152,16 @@ build already handles sibling and Maven source attachment automatically.
 
 | Output | Purpose |
 | --- | --- |
-| `build/libs/skys-furniture-core-0.1.0.110021.jar` | Forge runtime installed by players |
-| `build/libs-dev/skys-furniture-core-0.1.0.110021-deobf.jar` | Named development classes for compiling content mods |
-| `build/libs/skys-furniture-core-0.1.0.110021-sources.jar` | Matching source and IDE help |
-| `build/libs/skys-furniture-core-0.1.0.110021-javadoc.jar` | Generated API reference |
+| `build/libs/skys-furniture-core-0.1.0.112021.jar` | Forge runtime installed by players |
+| `build/libs-dev/skys-furniture-core-0.1.0.112021-deobf.jar` | Named development classes for compiling content mods |
+| `build/libs/skys-furniture-core-0.1.0.112021-sources.jar` | Matching source and IDE help |
+| `build/libs/skys-furniture-core-0.1.0.112021-javadoc.jar` | Generated API reference |
 
 `publishToMavenLocal` installs these locally. Configuring `MAVEN_UPLOAD_URL`,
 `MAVEN_UPLOAD_USERNAME` and `MAVEN_UPLOAD_PASSWORD` enables the remote
 `publishCorePublicationToReleaseRepository` task. Ordinary builds do not upload.
 
-The [Forge 1.10.2 download](https://www.curseforge.com/minecraft/mc-mods/skysfurniturecore/files/10394577)
-is required on clients and servers. Content mods should mark `skysfurniturecore`
+Install the Core runtime JAR on both clients and servers. Content mods should mark `skysfurniturecore`
 (project `1882883`) as a required CurseForge dependency.
 
 After CurseForge approves a release, record its file ID and SHA-256 in

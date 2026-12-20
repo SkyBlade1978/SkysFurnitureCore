@@ -38,7 +38,8 @@ public class SurfaceBlock extends Block {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand,
-			ItemStack held, EnumFacing side, float x, float y, float z) {
+			EnumFacing side, float x, float y, float z) {
+		ItemStack held = player.getHeldItem(hand);
 		TileEntity tile = world.getTileEntity(pos);
 		if (player.isSneaking() || !(tile instanceof SurfaceTile) || side != EnumFacing.UP) {
 			return false;

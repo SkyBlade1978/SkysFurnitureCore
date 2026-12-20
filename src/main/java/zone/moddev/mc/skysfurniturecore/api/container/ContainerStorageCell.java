@@ -97,8 +97,8 @@ public final class ContainerStorageCell extends Container {
 		}
 		this.page = page;
 		for (IContainerListener listener : this.listeners) {
-			listener.sendProgressBarUpdate(this, 0, this.page);
-			listener.updateCraftingInventory(this, this.getInventory());
+			listener.sendWindowProperty(this, 0, this.page);
+			listener.sendAllContents(this, this.getInventory());
 		}
 		this.detectAndSendChanges();
 		return true;
@@ -112,22 +112,22 @@ public final class ContainerStorageCell extends Container {
 	@Override
 	public ItemStack transferStackInSlot(EntityPlayer player, int index) {
 		if (!this.canInteractWith(player) || index < 0 || index >= this.inventorySlots.size()) {
-			return null;
+			return ItemStack.EMPTY;
 		}
 		Slot slot = this.inventorySlots.get(index);
 		ItemStack stack = slot.getStack();
-		if (stack == null) {
-			return null;
+		if (stack.isEmpty()) {
+			return ItemStack.EMPTY;
 		}
 		ItemStack original = stack.copy();
 		boolean moved = index < this.visibleSlots
 			? this.mergeItemStack(stack, this.visibleSlots, this.inventorySlots.size(), true)
 			: this.mergeItemStack(stack, 0, this.visibleSlots, false);
 		if (!moved) {
-			return null;
+			return ItemStack.EMPTY;
 		}
-		if (stack.stackSize == 0) slot.putStack(null); else slot.onSlotChanged();
-		slot.onPickupFromSlot(player, stack);
+		if (stack.getCount() == 0) slot.putStack(ItemStack.EMPTY); else slot.onSlotChanged();
+		slot.onTake(player, stack);
 		return original;
 	}
 
@@ -147,15 +147,15 @@ public final class ContainerStorageCell extends Container {
 		}
 		@Override
 		public ItemStack getStackInSlot(int slot) {
-			return this.valid(slot) ? inventory.getStackInSlot(this.realSlot(slot)) : null;
+			return this.valid(slot) ? inventory.getStackInSlot(this.realSlot(slot)) : ItemStack.EMPTY;
 		}
 		@Override
 		public ItemStack decrStackSize(int slot, int amount) {
-			return this.valid(slot) ? inventory.decrStackSize(this.realSlot(slot), amount) : null;
+			return this.valid(slot) ? inventory.decrStackSize(this.realSlot(slot), amount) : ItemStack.EMPTY;
 		}
 		@Override
 		public ItemStack removeStackFromSlot(int slot) {
-			return this.valid(slot) ? inventory.removeStackFromSlot(this.realSlot(slot)) : null;
+			return this.valid(slot) ? inventory.removeStackFromSlot(this.realSlot(slot)) : ItemStack.EMPTY;
 		}
 		@Override
 		public boolean isItemValidForSlot(int slot, ItemStack stack) {
@@ -172,7 +172,7 @@ public final class ContainerStorageCell extends Container {
 		@Override
 		public void setInventorySlotContents(int slot, ItemStack stack) {
 			if (!this.valid(slot)) {
-				if (stack != null) {
+				if (!stack.isEmpty()) {
 					throw new IllegalArgumentException("Slot is outside this inventory page");
 				}
 				return;

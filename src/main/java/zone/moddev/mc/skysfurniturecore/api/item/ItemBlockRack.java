@@ -29,8 +29,9 @@ public class ItemBlockRack extends ItemBlock {
 	}
 
 	@Override
-	public EnumActionResult onItemUse(ItemStack stack, EntityPlayer player, World world, BlockPos pos,
+	public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos,
 			EnumHand hand, EnumFacing face, float hitX, float hitY, float hitZ) {
+		ItemStack stack = player.getHeldItem(hand);
 		IBlockState state = world.getBlockState(pos);
 
 		if (state.getBlock() instanceof ConnectedRackBlock && ((ConnectedRackBlock)state.getBlock()).isRackFamily(this.block)
@@ -39,7 +40,7 @@ public class ItemBlockRack extends ItemBlock {
 			return EnumActionResult.SUCCESS;
 		}
 
-		return super.onItemUse(stack, player, world, pos, hand, face, hitX, hitY, hitZ);
+		return super.onItemUse(player, world, pos, hand, face, hitX, hitY, hitZ);
 	}
 
 	@Override

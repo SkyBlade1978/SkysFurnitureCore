@@ -79,7 +79,7 @@ public abstract class ToolRackBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3));
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3));
 	}
 
 	@Override
@@ -89,7 +89,7 @@ public abstract class ToolRackBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		return side.getAxis().isHorizontal() ? this.getDefaultState().withProperty(FACING, side) : this.getDefaultState();
 	}
 
@@ -114,7 +114,7 @@ public abstract class ToolRackBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed) {
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed, BlockPos fromPos) {
 		EnumFacing facing = state.getValue(FACING);
 		if (!world.isRemote && world.isBlockLoaded(pos.offset(facing.getOpposite())) && !hasSupport(world, pos, facing)) {
 			world.destroyBlock(pos, true);
@@ -211,7 +211,8 @@ public abstract class ToolRackBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		if (player.isSneaking() || held != null && !isTool(held)) {
 			return false;
 		}
@@ -225,11 +226,11 @@ public abstract class ToolRackBlock extends HorizontalFurnitureBlock {
 		}
 
 		EnumFacing positive = state.getValue(FACING).rotateY();
-		double across = (hitX - 0.5D) * positive.getFrontOffsetX() + (hitZ - 0.5D) * positive.getFrontOffsetZ();
+		double across = (hitX - 0.5D) * positive.getXOffset() + (hitZ - 0.5D) * positive.getZOffset();
 		int slot = across >= 0 ? 0 : 1;
 		if (held != null) {
-			if (rack.insertTool(slot, held) && !player.capabilities.isCreativeMode && --held.stackSize <= 0) {
-				player.setHeldItem(hand, null);
+			if (rack.insertTool(slot, held) && !player.capabilities.isCreativeMode) {
+			held.shrink(1);
 			}
 		} else {
 			ItemStack tool = rack.getTool(slot);
@@ -246,7 +247,7 @@ public abstract class ToolRackBlock extends HorizontalFurnitureBlock {
 	 * @return whether it can be displayed as a rack tool
 	 */
 	public static boolean isTool(ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0 || stack.getItem() == null) {
+		if (stack == null || stack.getCount() <= 0 || stack.getItem() == null) {
 			return false;
 		}
 		Item item = stack.getItem();
@@ -270,7 +271,7 @@ public abstract class ToolRackBlock extends HorizontalFurnitureBlock {
 		ToolRackTile rack = getRack(world, pos);
 		if (rack != null && !drops.isEmpty()) {
 			NBTTagCompound unresolved = rack.getUnresolvedTools();
-			if (!unresolved.hasNoTags()) {
+			if (!unresolved.isEmpty()) {
 				drops.get(0).setTagInfo("BlockEntityTag", unresolved);
 			}
 		}

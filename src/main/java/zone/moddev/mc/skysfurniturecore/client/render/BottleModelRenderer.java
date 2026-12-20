@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.VertexBuffer;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -46,7 +46,7 @@ public class BottleModelRenderer {
 	 * @param bottle exact displayed bottle
 	 */
 	public static void renderBottleModel(ItemStack bottle) {
-		if (bottle == null || bottle.stackSize <= 0) {
+		if (bottle == null || bottle.getCount() <= 0) {
 			return;
 		}
 
@@ -181,7 +181,7 @@ public class BottleModelRenderer {
 		ResourceLocation registryName = item.getRegistryName();
 
 		if (registryName != null) {
-			int tint = Minecraft.getMinecraft().getItemColors().getColorFromItemstack(stack, 0);
+			int tint = Minecraft.getMinecraft().getItemColors().colorMultiplier(stack, 0);
 			return this.colorFromInt(tint == -1 ? 0xFF94502D : tint);
 		}
 
@@ -235,7 +235,7 @@ public class BottleModelRenderer {
 	private void drawCuboid(double minX, double minY, double minZ, double maxX, double maxY,
 			double maxZ, float r, float g, float b, float alpha) {
 		Tessellator tessellator = Tessellator.getInstance();
-		VertexBuffer renderer = tessellator.getBuffer();
+		BufferBuilder renderer = tessellator.getBuffer();
 		renderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR_NORMAL);
 
 		this.addFace(renderer, minX, minY, minZ, maxX, minY, minZ, maxX, maxY, minZ, minX, maxY, minZ,
@@ -254,7 +254,7 @@ public class BottleModelRenderer {
 		tessellator.draw();
 	}
 
-	private void addFace(VertexBuffer renderer, double x1, double y1, double z1, double x2, double y2,
+	private void addFace(BufferBuilder renderer, double x1, double y1, double z1, double x2, double y2,
 			double z2, double x3, double y3, double z3, double x4, double y4, double z4, float r,
 			float g, float b, float alpha, float normalX, float normalY, float normalZ) {
 		renderer.pos(x1, y1, z1).tex(0.0D, 0.0D).color(r, g, b, alpha)

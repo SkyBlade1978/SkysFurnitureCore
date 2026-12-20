@@ -1,5 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.lighting;
 
+import net.minecraft.util.EnumHand;
 import java.util.List;
 
 import com.google.common.collect.Lists;
@@ -49,7 +50,7 @@ public abstract class FallingLampBlock extends BlockFalling {
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(HorizontalFurnitureBlock.FACING, EnumFacing.getHorizontal(meta));
+		return this.getDefaultState().withProperty(HorizontalFurnitureBlock.FACING, EnumFacing.byHorizontalIndex(meta));
 	}
 
 	@Override
@@ -63,7 +64,7 @@ public abstract class FallingLampBlock extends BlockFalling {
 	}
 
 	@Override
-	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		return this.getDefaultState().withProperty(HorizontalFurnitureBlock.FACING, placer.getHorizontalFacing());
 	}
 
@@ -73,7 +74,7 @@ public abstract class FallingLampBlock extends BlockFalling {
 	}
 
 	@Override
-	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity) {
+	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity, boolean isActualState) {
 		for (AxisAlignedBB box : this.getLightDefinition().getGeometry().get(state.getValue(HorizontalFurnitureBlock.FACING)).collision) {
 			addCollisionBoxToList(pos, filter, boxes, box);
 		}
@@ -96,7 +97,7 @@ public abstract class FallingLampBlock extends BlockFalling {
 
 	@Override
 	@SideOnly(Side.CLIENT)
-	public BlockRenderLayer getBlockLayer() {
+	public BlockRenderLayer getRenderLayer() {
 		return BlockRenderLayer.CUTOUT;
 	}
 

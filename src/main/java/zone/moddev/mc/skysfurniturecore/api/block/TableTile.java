@@ -91,7 +91,7 @@ public class TableTile extends TileEntity implements SurfaceSettingHost {
 	 * @return whether an attachment is present
 	 */
 	public boolean hasEmbeddedContent() {
-		return !SurfaceAttachmentStates.NONE.equals(this.embeddedContent) && this.embeddedItem != null && this.embeddedItem.stackSize > 0;
+		return !SurfaceAttachmentStates.NONE.equals(this.embeddedContent) && this.embeddedItem != null && this.embeddedItem.getCount() > 0;
 	}
 
 	/**
@@ -134,7 +134,7 @@ public class TableTile extends TileEntity implements SurfaceSettingHost {
 	 * @return whether a plant is stored
 	 */
 	public boolean hasEmbeddedFlowerPotPlant() {
-		return this.embeddedFlowerPotPlant != null && this.embeddedFlowerPotPlant.stackSize > 0;
+		return this.embeddedFlowerPotPlant != null && this.embeddedFlowerPotPlant.getCount() > 0;
 	}
 
 	/**
@@ -153,13 +153,13 @@ public class TableTile extends TileEntity implements SurfaceSettingHost {
 	 * @return whether it was stored
 	 */
 	public boolean setEmbeddedContent(String content, ItemStack itemStack) {
-		if (!this.canSetEmbeddedContent(content) || itemStack == null || itemStack.stackSize <= 0) {
+		if (!this.canSetEmbeddedContent(content) || itemStack == null || itemStack.getCount() <= 0) {
 			return false;
 		}
 
 		int oldLight = this.getEmbeddedLightLevel();
 		ItemStack storedStack = itemStack.copy();
-		storedStack.stackSize = 1;
+		storedStack.setCount(1);
 		this.embeddedContent = content;
 		this.embeddedItem = storedStack;
 		this.markForUpdate(oldLight != this.getEmbeddedLightLevel());
@@ -186,12 +186,12 @@ public class TableTile extends TileEntity implements SurfaceSettingHost {
 	 * @return whether it was stored
 	 */
 	public boolean setEmbeddedFlowerPotPlant(ItemStack itemStack) {
-		if (!SurfaceAttachmentStates.FLOWER_POT.equals(this.getEmbeddedContent()) || this.hasEmbeddedFlowerPotPlant() || itemStack == null || itemStack.stackSize <= 0) {
+		if (!SurfaceAttachmentStates.FLOWER_POT.equals(this.getEmbeddedContent()) || this.hasEmbeddedFlowerPotPlant() || itemStack == null || itemStack.getCount() <= 0) {
 			return false;
 		}
 
 		this.embeddedFlowerPotPlant = itemStack.copy();
-		this.embeddedFlowerPotPlant.stackSize = 1;
+		this.embeddedFlowerPotPlant.setCount(1);
 		this.markForUpdate();
 		return true;
 	}
@@ -325,7 +325,7 @@ public class TableTile extends TileEntity implements SurfaceSettingHost {
 
 		if (compound.hasKey("EmbeddedContent") && compound.hasKey("EmbeddedItem")) {
 			this.embeddedContent = compound.getString("EmbeddedContent");
-			this.embeddedItem = ItemStack.loadItemStackFromNBT(compound.getCompoundTag("EmbeddedItem"));
+			this.embeddedItem = new ItemStack(compound.getCompoundTag("EmbeddedItem"));
 
 			if (!this.hasEmbeddedContent()) {
 				this.embeddedContent = SurfaceAttachmentStates.NONE;
@@ -337,7 +337,7 @@ public class TableTile extends TileEntity implements SurfaceSettingHost {
 		}
 
 		if (compound.hasKey("EmbeddedFlowerPotPlant")) {
-			this.embeddedFlowerPotPlant = ItemStack.loadItemStackFromNBT(compound.getCompoundTag("EmbeddedFlowerPotPlant"));
+			this.embeddedFlowerPotPlant = new ItemStack(compound.getCompoundTag("EmbeddedFlowerPotPlant"));
 		} else {
 			this.embeddedFlowerPotPlant = null;
 		}

@@ -46,8 +46,8 @@ public final class GlassVaseSurface implements SurfaceInteractionRegistry.Handle
 				player.dropItem(plant, false);
 			}
 		} else if (VasePlantHelper.addPlant(vase, held)) {
-			if (!player.capabilities.isCreativeMode && --held.stackSize <= 0) {
-				player.setHeldItem(hand, null);
+			if (!player.capabilities.isCreativeMode) {
+			held.shrink(1);
 			}
 		}
 

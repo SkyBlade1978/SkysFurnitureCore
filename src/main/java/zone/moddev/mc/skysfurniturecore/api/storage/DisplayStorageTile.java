@@ -12,29 +12,34 @@ import net.minecraftforge.items.ItemHandlerHelper;
 public abstract class DisplayStorageTile extends TileEntity {
 	private final IItemHandler feed = new IItemHandler() {
 		@Override
+		public int getSlotLimit(int slot) {
+			return 1;
+		}
+
+		@Override
 		public int getSlots() {
 			return 1;
 		}
 
 		@Override
 		public ItemStack getStackInSlot(int slot) {
-			return null;
+			return ItemStack.EMPTY;
 		}
 
 		@Override
 		public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-			if (slot != 0 || stack == null || stack.stackSize <= 0 || world == null || world.isRemote
+			if (slot != 0 || stack == null || stack.getCount() <= 0 || world == null || world.isRemote
 					|| isInvalid() || !world.isBlockLoaded(pos) || world.getTileEntity(pos) != DisplayStorageTile.this
 					|| !tryFeed(stack, simulate)) {
 				return stack;
 			}
 
-			return ItemHandlerHelper.copyStackWithSize(stack, stack.stackSize - 1);
+			return ItemHandlerHelper.copyStackWithSize(stack, stack.getCount() - 1);
 		}
 
 		@Override
 		public ItemStack extractItem(int slot, int amount, boolean simulate) {
-			return null;
+			return ItemStack.EMPTY;
 		}
 	};
 

@@ -182,7 +182,7 @@ public final class LightDefinition {
 	 * @return false for a null or empty stack, otherwise the result of the configured ignore predicate
 	 */
 	public boolean ignores(ItemStack stack) {
-		return stack != null && stack.stackSize > 0 && this.ignoredItems.test(stack);
+		return stack != null && stack.getCount() > 0 && this.ignoredItems.test(stack);
 	}
 
 	/**
@@ -192,7 +192,7 @@ public final class LightDefinition {
 	 * @return whether the stack matches the configured holder predicate
 	 */
 	public boolean isHolder(ItemStack stack) {
-		return stack != null && stack.stackSize > 0 && this.holderItems.test(stack);
+		return stack != null && stack.getCount() > 0 && this.holderItems.test(stack);
 	}
 
 	/** @return the required support type; defaults to {@link Mount#FREE} */
@@ -217,7 +217,7 @@ public final class LightDefinition {
 	 * @return the matching action, or null when none matches
 	 */
 	public Use getUse(ItemStack stack) {
-		if (stack != null && stack.stackSize > 0) {
+		if (stack != null && stack.getCount() > 0) {
 			for (Use rule : this.uses) {
 				if (rule.accepts.test(stack)) {
 					return rule;
@@ -259,7 +259,7 @@ public final class LightDefinition {
 	 * @return the insertion result, or null when no rule matches or its supplier returns null
 	 */
 	public Block inserted(ItemStack stack) {
-		if (stack == null || stack.stackSize < 1)
+		if (stack == null || stack.getCount() < 1)
 			return null;
 		for (Insertion rule : this.insertions)
 			if (rule.accepts.test(stack))
@@ -275,7 +275,7 @@ public final class LightDefinition {
 	 * @return whether either classification accepts the stack
 	 */
 	public boolean isSource(ItemStack stack) {
-		if (stack == null || stack.stackSize < 1)
+		if (stack == null || stack.getCount() < 1)
 			return false;
 		if (this.sourceItems.test(stack))
 			return true;
@@ -293,7 +293,7 @@ public final class LightDefinition {
 	 * @return whether the non-empty stack contains that block's item
 	 */
 	public static boolean matches(ItemStack stack, Block block) {
-		return stack != null && stack.stackSize > 0 && block != null && stack.getItem() == Item.getItemFromBlock(block);
+		return stack != null && stack.getCount() > 0 && block != null && stack.getItem() == Item.getItemFromBlock(block);
 	}
 
 	private static final class Insertion {

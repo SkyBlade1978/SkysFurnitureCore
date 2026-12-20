@@ -75,7 +75,7 @@ public final class DisplayGridDefinition {
 	 * @param stack offered stack, which may be null
 	 * @return false for null/empty stacks, otherwise the content predicate's result
 	 */
-	public boolean accepts(ItemStack stack) { return stack != null && stack.stackSize > 0 && this.accepts.test(stack); }
+	public boolean accepts(ItemStack stack) { return stack != null && stack.getCount() > 0 && this.accepts.test(stack); }
 	/**
 	 * Selects item placement depth for wall or freestanding installation.
 	 * @param standing whether the rack is freestanding

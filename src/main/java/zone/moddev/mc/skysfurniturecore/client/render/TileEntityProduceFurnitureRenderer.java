@@ -92,7 +92,7 @@ public final class TileEntityProduceFurnitureRenderer extends TileEntitySpecialR
 	}
 
 	@Override
-	public void renderTileEntityAt(ProduceFurnitureTile tile, double x, double y, double z, float partialTicks, int destroyStage) {
+	public void render(ProduceFurnitureTile tile, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
 		BlockPos pos = tile.getPos();
 		IBlockState state = tile.getWorld().getBlockState(pos);
 		if (!(state.getBlock() instanceof ProduceFurnitureBlock)) {
@@ -110,7 +110,7 @@ public final class TileEntityProduceFurnitureRenderer extends TileEntitySpecialR
 			GlStateManager.rotate(ProduceFurnitureBlock.yaw(front), 0, 1, 0);
 			if (furniture.isRack()) {
 				String wood = tile.getWood();
-				String namespace = furniture.getRegistryName().getResourceDomain();
+				String namespace = furniture.getRegistryName().getNamespace();
 				int joins = furniture.connectsTo(tile.getWorld(), pos.offset(front.rotateYCCW()), state, wood) ? 1 : 0;
 				if (furniture.connectsTo(tile.getWorld(), pos.offset(front.rotateY()), state, wood)) {
 					joins |= 2;
@@ -121,7 +121,7 @@ public final class TileEntityProduceFurnitureRenderer extends TileEntitySpecialR
 			for (int slot = 0; slot < furniture.getTrayCount(state); slot++) {
 				ProduceTray tray = tile.getTray(slot);
 				if (tray != null) {
-					this.renderTray(furniture.getRegistryName().getResourceDomain(), tray, furniture.tierHeight(slot), (float)furniture.tierPitch(slot));
+					this.renderTray(furniture.getRegistryName().getNamespace(), tray, furniture.tierHeight(slot), (float)furniture.tierPitch(slot));
 				}
 			}
 		} finally {
@@ -147,7 +147,7 @@ public final class TileEntityProduceFurnitureRenderer extends TileEntitySpecialR
 			SurfaceContentRegistry.Descriptor bounds = display == null ? descriptor : display.getShelfModel();
 			GlStateManager.translate(0, 1.0D / 16, 0);
 			GlStateManager.scale(0.90D, 0.90D, 1.20D);
-			int count = Math.min(tray.getContents().stackSize, layout.getCapacity());
+			int count = Math.min(tray.getContents().getCount(), layout.getCapacity());
 			for (int index = 0; index < count; index++) {
 				this.shelves.renderProduce(contents, layout.place(index, bounds));
 			}

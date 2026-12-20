@@ -56,7 +56,7 @@ public abstract class WallLightMountBlock extends LightMountBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn) {
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn, BlockPos fromPos) {
 		EnumFacing facing = state.getValue(FACING);
 		BlockPos behind = pos.offset(facing.getOpposite());
 		if (!world.getBlockState(behind).isSideSolid(world, behind, facing)) {
@@ -91,7 +91,7 @@ public abstract class WallLightMountBlock extends LightMountBlock {
 	}
 
 	@Override
-	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity) {
+	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity, boolean isActualState) {
 		for (AxisAlignedBB box : this.getLightDefinition().getGeometry().get(state.getValue(HorizontalFurnitureBlock.FACING)).collision) {
 			addCollisionBoxToList(pos, filter, boxes, box);
 		}

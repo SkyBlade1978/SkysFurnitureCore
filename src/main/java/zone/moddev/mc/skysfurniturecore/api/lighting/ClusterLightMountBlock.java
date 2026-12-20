@@ -37,14 +37,15 @@ public abstract class ClusterLightMountBlock extends RemovableLightMountBlock {
 	}
 
 	@Override
-	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY,
+	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY,
 			float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		// A content-defined action takes priority over adding another source, for example when relighting an inactive group.
 		if (this.tryUseItem(world, pos, state, player, held)) {
 			return true;
 		}
 
-		if (held == null || held.stackSize <= 0) {
+		if (held.isEmpty()) {
 			if (!world.isRemote) {
 				this.replaceVariant(world, pos, state, this.getEmptyVariant());
 				this.giveContent(player, hand, held, this.getContentCount());
@@ -69,7 +70,7 @@ public abstract class ClusterLightMountBlock extends RemovableLightMountBlock {
 				if (!hasSpace) {
 					this.giveContent(player, hand, held, count);
 				} else if (!player.capabilities.isCreativeMode) {
-					held.stackSize--;
+					held.shrink(1);
 				}
 			}
 
@@ -98,16 +99,16 @@ public abstract class ClusterLightMountBlock extends RemovableLightMountBlock {
 			return;
 		}
 
-		if (held == null || held.stackSize <= 0) {
+		if (held.isEmpty()) {
 			player.setHeldItem(hand, new ItemStack(this.getContentBlock(), count));
 			return;
 		}
 
 		int remaining = count;
 
-		if (held.getItem() == Item.getItemFromBlock(this.getContentBlock()) && held.stackSize < held.getMaxStackSize()) {
-			int added = Math.min(held.getMaxStackSize() - held.stackSize, remaining);
-			held.stackSize += added;
+		if (held.getItem() == Item.getItemFromBlock(this.getContentBlock()) && held.getCount() < held.getMaxStackSize()) {
+			int added = Math.min(held.getMaxStackSize() - held.getCount(), remaining);
+			held.grow(added);
 			remaining -= added;
 		}
 

@@ -175,7 +175,7 @@ public final class ProduceFurnitureDefinition {
 	 * @return registry namespace of the tray model family
 	 */
 	public String getNamespace() {
-		return this.trayModel.getResourceDomain();
+		return this.trayModel.getNamespace();
 	}
 
 	/**

@@ -26,7 +26,7 @@ final class BarrelBatch {
 
 		@Override
 		public ItemStack extractItem(int slot, int amount, boolean simulate) {
-			return slot == RESULT || !barrel.isSealed() ? super.extractItem(slot, amount, simulate) : null;
+			return slot == RESULT || !barrel.isSealed() ? super.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
 		}
 
 		@Override
@@ -104,19 +104,19 @@ final class BarrelBatch {
 		ItemStack result = recipe.itemResult();
 		ItemStack existing = this.result();
 		if (existing != null && result != null) {
-			if (!BarrelRecipe.sameItem(existing, result) || existing.stackSize + result.stackSize > result.getMaxStackSize()) return;
-			result.stackSize += existing.stackSize;
+			if (!BarrelRecipe.sameItem(existing, result) || existing.getCount() + result.getCount() > result.getMaxStackSize()) return;
+			result.grow(existing.getCount());
 		}
 
 		ItemStack ingredient = this.ingredient();
 		if (ingredient != null) {
 			ingredient = ingredient.copy();
-			ingredient.stackSize -= recipe.itemCost();
+			ingredient.shrink(recipe.itemCost());
 		}
 		this.finished = true;
 		this.applying = true;
 		try {
-			this.items.setStackInSlot(INGREDIENT, ingredient != null && ingredient.stackSize > 0 ? ingredient : null);
+			this.items.setStackInSlot(INGREDIENT, ingredient != null && ingredient.getCount() > 0 ? ingredient : ItemStack.EMPTY);
 			if (result != null) this.items.setStackInSlot(RESULT, result);
 		} finally {
 			this.applying = false;
@@ -154,18 +154,24 @@ final class BarrelBatch {
 	}
 
 	private BarrelRecipe recipe() { return this.recipeId == null ? null : BarrelAgingRegistry.get(this.recipeId); }
-	private ItemStack ingredient() { return this.items.getStackInSlot(INGREDIENT); }
-	private ItemStack result() { return this.items.getStackInSlot(RESULT); }
+	private ItemStack ingredient() { return optionalItem(INGREDIENT); }
+	private ItemStack result() { return optionalItem(RESULT); }
+
+	private ItemStack optionalItem(int slot) {
+		ItemStack stack = this.items.getStackInSlot(slot);
+		return stack.isEmpty() ? null : stack;
+	}
 
 	private IItemHandler port(int slot) {
 		return new IItemHandler() {
+			@Override public int getSlotLimit(int index) { return items.getSlotLimit(slot); }
 			@Override public int getSlots() { return 1; }
-			@Override public ItemStack getStackInSlot(int index) { return index == 0 ? items.getStackInSlot(slot) : null; }
+			@Override public ItemStack getStackInSlot(int index) { return index == 0 ? items.getStackInSlot(slot) : ItemStack.EMPTY; }
 			@Override public ItemStack insertItem(int index, ItemStack stack, boolean simulate) {
 				return index == 0 && slot == INGREDIENT ? items.insertItem(slot, stack, simulate) : stack;
 			}
 			@Override public ItemStack extractItem(int index, int amount, boolean simulate) {
-				return index == 0 && slot == RESULT ? items.extractItem(slot, amount, simulate) : null;
+				return index == 0 && slot == RESULT ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
 			}
 		};
 	}

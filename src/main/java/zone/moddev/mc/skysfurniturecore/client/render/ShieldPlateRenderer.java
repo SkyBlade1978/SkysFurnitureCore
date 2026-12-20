@@ -21,8 +21,8 @@ public final class ShieldPlateRenderer {
 	 */
 	public void render(ItemStack shield) {
 		ResourceLocation texture = BannerTextures.SHIELD_BASE_TEXTURE;
-		if (shield.getSubCompound("BlockEntityTag", false) != null) {
-			this.banner.setItemValues(shield);
+		if (shield.getSubCompound("BlockEntityTag") != null) {
+			this.banner.setItemValues(shield, false);
 			texture = BannerTextures.SHIELD_DESIGNS.getResourceLocation(this.banner.getPatternResourceLocation(),
 				this.banner.getPatternList(), this.banner.getColorList());
 		}

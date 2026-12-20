@@ -42,7 +42,7 @@ public final class SurfaceAttachments {
 	public static SurfaceAttachmentDefinition get(Block owner, String stateName) {
 		if (owner == null || owner.getRegistryName() == null)
 			return null;
-		Map<String, SurfaceAttachmentDefinition> family = DEFINITIONS.get(owner.getRegistryName().getResourceDomain());
+		Map<String, SurfaceAttachmentDefinition> family = DEFINITIONS.get(owner.getRegistryName().getNamespace());
 		return family == null ? null : family.get(stateName);
 	}
 
@@ -52,7 +52,7 @@ public final class SurfaceAttachments {
 	 * @return the first matching definition in registration order, or null
 	 */
 	public static SurfaceAttachmentDefinition find(ItemStack stack) {
-		if (stack != null && stack.stackSize > 0) {
+		if (stack != null && stack.getCount() > 0) {
 			for (Map<String, SurfaceAttachmentDefinition> family : DEFINITIONS.values()) {
 				for (SurfaceAttachmentDefinition definition : family.values()) {
 					if (definition.getItem() == stack.getItem())
@@ -70,8 +70,8 @@ public final class SurfaceAttachments {
 	 * @return the owner-specific or first global match, or null when unsupported
 	 */
 	public static SurfaceAttachmentDefinition find(Block owner, ItemStack stack) {
-		if (owner != null && owner.getRegistryName() != null && stack != null && stack.stackSize > 0) {
-			Map<String, SurfaceAttachmentDefinition> family = DEFINITIONS.get(owner.getRegistryName().getResourceDomain());
+		if (owner != null && owner.getRegistryName() != null && stack != null && stack.getCount() > 0) {
+			Map<String, SurfaceAttachmentDefinition> family = DEFINITIONS.get(owner.getRegistryName().getNamespace());
 			if (family != null) {
 				for (SurfaceAttachmentDefinition definition : family.values()) {
 					if (definition.getItem() == stack.getItem())

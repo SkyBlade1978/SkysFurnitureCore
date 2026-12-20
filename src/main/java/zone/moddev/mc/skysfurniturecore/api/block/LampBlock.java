@@ -108,12 +108,12 @@ public class LampBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3)).withProperty(LIT, (meta & 4) != 0);
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3)).withProperty(LIT, (meta & 4) != 0);
 	}
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float x, float y,
-			float z, int meta, EntityLivingBase placer, ItemStack stack) {
+			float z, int meta, EntityLivingBase placer, EnumHand hand) {
 		EnumFacing facing = this.mount == Mount.WALL && side.getAxis().isHorizontal()
 			? side : placer.getHorizontalFacing().getOpposite();
 		return this.getDefaultState().withProperty(FACING, facing);
@@ -130,7 +130,7 @@ public class LampBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed) {
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed, BlockPos fromPos) {
 		if (this.mount == Mount.FREE || world.isRemote) return;
 		EnumFacing supportingFace = this.mount == Mount.FLOOR ? EnumFacing.UP
 			: this.mount == Mount.CEILING ? EnumFacing.DOWN : state.getValue(FACING);
@@ -158,8 +158,9 @@ public class LampBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand,
-			ItemStack held, EnumFacing side, float x, float y, float z) {
-		if (player.isSneaking() || held != null) return false;
+			EnumFacing side, float x, float y, float z) {
+		ItemStack held = player.getHeldItem(hand);
+		if (player.isSneaking() || !held.isEmpty()) return false;
 		if (!world.isRemote) world.setBlockState(pos, state.withProperty(LIT, !state.getValue(LIT)), 3);
 		return true;
 	}

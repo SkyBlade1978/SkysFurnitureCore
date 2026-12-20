@@ -1,5 +1,6 @@
 package zone.moddev.mc.skysfurniturecore;
 
+import net.minecraft.util.ResourceLocation;
 import zone.moddev.mc.skysfurniturecore.api.block.FlowerContainerTile;
 import zone.moddev.mc.skysfurniturecore.api.block.LoadedBlockActions;
 import zone.moddev.mc.skysfurniturecore.api.block.SurfaceTile;
@@ -49,14 +50,18 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 /**
  * Forge entry point registering shared furniture state, vanilla surface defaults and optional client services. Content mods contribute their own blocks and definitions before registries freeze in post-initialization.
  */
-@Mod(modid = SkysFurnitureCore.MODID, name = "Skys Furniture Core", useMetadata = true,
-	acceptedMinecraftVersions = "[1.10.2]")
+@Mod(modid = SkysFurnitureCore.MODID, name = "Skys Furniture Core", version = SkysFurnitureCore.VERSION, useMetadata = true,
+	acceptedMinecraftVersions = "[1.12.2]")
 public final class SkysFurnitureCore {
 
 	/**
 	 * Stable Forge mod identity and resource namespace for the library.
 	 */
 	public static final String MODID = "skysfurniturecore";
+
+	/** Forge uses this version when checking the requirements of content mods. */
+	public static final String VERSION = "0.1.0.112021";
+
 	/**
 	 * Forge-injected mod instance used for shared GUI routing.
 	 */
@@ -69,16 +74,16 @@ public final class SkysFurnitureCore {
 	 */
 	@Mod.EventHandler
 	public void preInit(FMLPreInitializationEvent event) {
-		EntityRegistry.registerModEntity(FurnitureSeat.class, MODID + ":seat", 0, this, 80, 1, false);
-		EntityRegistry.registerModEntity(FireResistantItemEntity.class, MODID + ":fire_resistant_item", 1, this, 64, 20, true);
-		GameRegistry.registerTileEntity(SurfaceTile.class, MODID + ":surface");
-		GameRegistry.registerTileEntity(BarrelTile.class, MODID + ":barrel");
+		EntityRegistry.registerModEntity(new ResourceLocation(MODID, "seat"), FurnitureSeat.class, MODID + ":seat", 0, this, 80, 1, false);
+		EntityRegistry.registerModEntity(new ResourceLocation(MODID, "fire_resistant_item"), FireResistantItemEntity.class, MODID + ":fire_resistant_item", 1, this, 64, 20, true);
+		GameRegistry.registerTileEntity(SurfaceTile.class, new ResourceLocation(MODID, "surface"));
+		GameRegistry.registerTileEntity(BarrelTile.class, new ResourceLocation(MODID, "barrel"));
 		VanillaSurfaceFoods.register();
 		MinecraftForge.EVENT_BUS.register(VanillaFoodPlacement.INSTANCE);
-		GameRegistry.registerTileEntity(KnownFoodDisplayTile.class, MODID + ":known_food_display");
+		GameRegistry.registerTileEntity(KnownFoodDisplayTile.class, new ResourceLocation(MODID, "known_food_display"));
 		VanillaShelfDisplay.register();
 		FlowerPotSurface.register();
-		GameRegistry.registerTileEntity(StoragePartTile.class, MODID + ":storage_part");
+		GameRegistry.registerTileEntity(StoragePartTile.class, new ResourceLocation(MODID, "storage_part"));
 		StorageNetwork.init();
 		MinecraftForge.EVENT_BUS.register(ShelfMapSync.INSTANCE);
 		FMLCommonHandler.instance().bus().register(ShelfMapSync.INSTANCE);
@@ -89,10 +94,10 @@ public final class SkysFurnitureCore {
 			MaterialShelfDisplay display = MaterialShelfDisplay.find(stack);
 			return display == null ? null : display.getDescriptor();
 		});
-		GameRegistry.registerTileEntity(TableTile.class, MODID + ":table_tile");
-		GameRegistry.registerTileEntity(FlowerContainerTile.class, MODID + ":flower_container_tile");
-		GameRegistry.registerTileEntity(UpholsteryTile.class, MODID + ":upholstery_tile");
-		GameRegistry.registerTileEntity(PaddedBenchTile.class, MODID + ":padded_bench_tile");
+		GameRegistry.registerTileEntity(TableTile.class, new ResourceLocation(MODID, "table_tile"));
+		GameRegistry.registerTileEntity(FlowerContainerTile.class, new ResourceLocation(MODID, "flower_container_tile"));
+		GameRegistry.registerTileEntity(UpholsteryTile.class, new ResourceLocation(MODID, "upholstery_tile"));
+		GameRegistry.registerTileEntity(PaddedBenchTile.class, new ResourceLocation(MODID, "padded_bench_tile"));
 		BarrelGuiHandler.ClientFactory screen = event.getSide().isClient() ? Client.register() : null;
 		NetworkRegistry.INSTANCE.registerGuiHandler(this, new StorageGuiHandler(screen));
 	}

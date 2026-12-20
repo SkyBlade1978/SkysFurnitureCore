@@ -48,7 +48,7 @@ public final class GuiCrate extends GuiContainer {
 	@Override
 	protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
 		String title = this.menu.getTitle().isEmpty() ? I18n.format(this.menu.getDefaultTitle()) : this.menu.getTitle();
-		this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(title, this.xSize - 16), 8, 7, TEXT_COLOR);
-		this.fontRendererObj.drawString(I18n.format("container.inventory"), 8, this.menu.getPlayerTitleY(), TEXT_COLOR);
+		this.fontRenderer.drawString(this.fontRenderer.trimStringToWidth(title, this.xSize - 16), 8, 7, TEXT_COLOR);
+		this.fontRenderer.drawString(I18n.format("container.inventory"), 8, this.menu.getPlayerTitleY(), TEXT_COLOR);
 	}
 }

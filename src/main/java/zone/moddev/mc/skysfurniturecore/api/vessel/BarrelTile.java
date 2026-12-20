@@ -24,7 +24,6 @@ import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
@@ -32,7 +31,7 @@ import net.minecraftforge.items.ItemStackHandler;
 /**
  * Sealable fluid-vessel state with optional dry-goods storage and recipe processing. Fluid-only behavior is the default; subclasses and registrations opt into additional capabilities.
  */
-public class BarrelTile extends TileEntity implements ITickable, net.minecraftforge.fluids.IFluidHandler {
+public class BarrelTile extends TileEntity implements ITickable {
 
 	/**
 	 * Default tank capacity in millibuckets.
@@ -453,7 +452,7 @@ public class BarrelTile extends TileEntity implements ITickable, net.minecraftfo
 		}
 		this.batch.write(tag);
 
-		if (tag.hasNoTags()) {
+		if (tag.isEmpty()) {
 			stack.setTagCompound(null);
 			return;
 		}
@@ -564,7 +563,7 @@ public class BarrelTile extends TileEntity implements ITickable, net.minecraftfo
 		this.batch.read(compound);
 		NBTTagCompound labelTag = compound.getCompoundTag(LABEL_TAG);
 		this.label.readFromNBT(labelTag);
-		this.labelFacing = labelTag.hasKey("Facing", 1) ? EnumFacing.getHorizontal(labelTag.getByte("Facing")) : EnumFacing.NORTH;
+		this.labelFacing = labelTag.hasKey("Facing", 1) ? EnumFacing.byHorizontalIndex(labelTag.getByte("Facing")) : EnumFacing.NORTH;
 	}
 
 	@Override
@@ -641,49 +640,6 @@ public class BarrelTile extends TileEntity implements ITickable, net.minecraftfo
 	}
 
 	@Override
-	public int fill(EnumFacing from, FluidStack resource, boolean doFill) {
-		return this.getFluidHandler().fill(resource, doFill);
-	}
-
-	@Override
-	@Nullable
-	public FluidStack drain(EnumFacing from, FluidStack resource, boolean doDrain) {
-		return this.getFluidHandler().drain(resource, doDrain);
-	}
-
-	@Override
-	@Nullable
-	public FluidStack drain(EnumFacing from, int maxDrain, boolean doDrain) {
-		return this.getFluidHandler().drain(maxDrain, doDrain);
-	}
-
-	@Override
-	public boolean canFill(EnumFacing from, Fluid fluid) {
-		FluidStack contents = this.getFluidDirect();
-
-		if (fluid == null || (contents != null && contents.getFluid() != fluid)) {
-			return false;
-		}
-
-		// Legacy pipes ask about a fluid type without its tags. Simulate a top-up of the current batch.
-		FluidStack sample = contents == null ? new FluidStack(fluid, 1) : new FluidStack(contents, 1);
-		return this.getFluidHandler().fill(sample, false) > 0;
-	}
-
-	@Override
-	public boolean canDrain(EnumFacing from, Fluid fluid) {
-		FluidStack sample = this.getFluidHandler().drain(1, false);
-		return sample != null && sample.getFluid() == fluid;
-	}
-
-	@Override
-	public FluidTankInfo[] getTankInfo(EnumFacing from) {
-		FluidStack fluid = this.getFluidDirect();
-		return new FluidTankInfo[] {
-			new FluidTankInfo(fluid == null ? null : fluid.copy(), this.getCapacity()) };
-	}
-
-	@Override
 	public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newState) {
 		return oldState.getBlock() != newState.getBlock();
 	}
@@ -748,7 +704,7 @@ public class BarrelTile extends TileEntity implements ITickable, net.minecraftfo
 
 		stack.getTagCompound().removeTag(TANK_TAG);
 
-		if (stack.getTagCompound().hasNoTags()) {
+		if (stack.getTagCompound().isEmpty()) {
 			stack.setTagCompound(null);
 		}
 	}

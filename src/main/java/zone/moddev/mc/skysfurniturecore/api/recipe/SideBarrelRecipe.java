@@ -1,5 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.recipe;
 
+import net.minecraftforge.registries.IForgeRegistryEntry;
 import net.minecraft.block.Block;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.InventoryCrafting;
@@ -12,7 +13,7 @@ import net.minecraftforge.oredict.OreDictionary;
 /**
  * Converts an upright barrel and two wooden sticks into its side-lying counterpart, copying the barrel item NBT.
  */
-public class SideBarrelRecipe implements IRecipe {
+public class SideBarrelRecipe extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe {
 
 	private final Block sourceBarrel;
 	private final Block sideBarrel;
@@ -39,7 +40,7 @@ public class SideBarrelRecipe implements IRecipe {
 		ItemStack barrelStack = this.findBarrelStack(inv);
 
 		if (barrelStack == null) {
-			return null;
+			return ItemStack.EMPTY;
 		}
 
 		ItemStack result = new ItemStack(this.sideBarrel, 1);
@@ -50,28 +51,13 @@ public class SideBarrelRecipe implements IRecipe {
 	}
 
 	@Override
-	public int getRecipeSize() {
-		return 3;
+	public boolean canFit(int width, int height) {
+		return width * height >= 3;
 	}
 
 	@Override
 	public ItemStack getRecipeOutput() {
 		return this.output;
-	}
-
-	@Override
-	public ItemStack[] getRemainingItems(InventoryCrafting inv) {
-		ItemStack[] remaining = new ItemStack[inv.getSizeInventory()];
-
-		for (int i = 0; i < remaining.length; i++) {
-			ItemStack stack = inv.getStackInSlot(i);
-
-			if (stack != null && stack.getItem().hasContainerItem(stack)) {
-				remaining[i] = stack.getItem().getContainerItem(stack);
-			}
-		}
-
-		return remaining;
 	}
 
 	private ItemStack findBarrelStack(InventoryCrafting inv) {
@@ -81,7 +67,7 @@ public class SideBarrelRecipe implements IRecipe {
 		for (int i = 0; i < inv.getSizeInventory(); i++) {
 			ItemStack stack = inv.getStackInSlot(i);
 
-			if (stack == null || stack.stackSize <= 0) {
+			if (stack == null || stack.getCount() <= 0) {
 				continue;
 			}
 

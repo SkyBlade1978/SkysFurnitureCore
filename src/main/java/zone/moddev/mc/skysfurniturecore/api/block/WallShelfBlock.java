@@ -199,7 +199,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 		 * @return BOOKS, RECORDS or NONE
 		 */
 		public static ShelfContentKind forMedia(ItemStack stack) {
-			if (stack == null || stack.stackSize <= 0) {
+			if (stack == null || stack.getCount() <= 0) {
 				return NONE;
 			}
 
@@ -287,7 +287,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		EnumFacing facing = side.getAxis().isHorizontal() ? side : EnumFacing.NORTH;
 
 		if (!this.canShelfStay(world, pos, facing)) {
@@ -317,7 +317,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
 		if (!this.canShelfStay(worldIn, pos, state.getValue(FACING))) {
 			if (!worldIn.isRemote) {
 				this.dropBlockAsItem(worldIn, pos, state, 0);
@@ -350,8 +350,9 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX,
+	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX,
 			float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 		if (this.isWallShelfItem(heldItem)) {
 			if (this.tryPlaceShelfFromShelfClick(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ)) {
 				return true;
@@ -397,8 +398,8 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 			}
 
 			if (shelf != null && this.canAddEmbeddedContentAt(worldIn, pos, shelf, heldContent) && shelf.addEmbeddedContent(heldContent, heldItem)) {
-				if (!playerIn.capabilities.isCreativeMode && --heldItem.stackSize <= 0) {
-					playerIn.setHeldItem(hand, null);
+				if (!playerIn.capabilities.isCreativeMode) {
+			heldItem.shrink(1);
 				}
 			}
 
@@ -406,7 +407,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 		}
 
 		if (shelf != null && shelf.hasEmbeddedContent()) {
-			if (!worldIn.isRemote && (heldItem == null || heldItem.stackSize <= 0)) {
+			if (!worldIn.isRemote && (heldItem.isEmpty())) {
 				this.removeLastEmbeddedItemFromShelf(worldIn, pos, shelf, playerIn);
 			}
 			return true;
@@ -419,7 +420,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 	}
 
 	private boolean isSameShelfStack(ItemStack storedItem, ItemStack heldItem) {
-		return storedItem != null && heldItem != null && heldItem.stackSize > 0 && storedItem.isItemEqual(heldItem) && ItemStack.areItemStackTagsEqual(storedItem, heldItem);
+		return storedItem != null && !heldItem.isEmpty() && storedItem.isItemEqual(heldItem) && ItemStack.areItemStackTagsEqual(storedItem, heldItem);
 	}
 
 	private void removeLastEmbeddedItemFromShelf(World worldIn, BlockPos pos, WallShelfTile shelf, EntityPlayer playerIn) {
@@ -444,10 +445,10 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 		ItemStack lastItem = shelf.getLastEmbeddedItem();
 
 		if (lastItem != null && !this.isSameShelfStack(lastItem, shelf.getFirstEmbeddedItem())) {
-			return heldItem == null || heldItem.stackSize <= 0 || this.isSameShelfStack(lastItem, heldItem);
+			return heldItem.isEmpty() || this.isSameShelfStack(lastItem, heldItem);
 		}
 
-		return heldItem == null || heldItem.stackSize <= 0 || this.isSameShelfStack(lastItem, heldItem) || this.isFlowerPotPlantItem(heldItem);
+		return heldItem.isEmpty() || this.isSameShelfStack(lastItem, heldItem) || this.isFlowerPotPlantItem(heldItem);
 	}
 
 	private void handleFlowerPotClick(World worldIn, BlockPos pos, WallShelfTile shelf, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem) {
@@ -460,10 +461,10 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 
 		if (this.isFlowerPotPlantItem(heldItem) && shelf.addEmbeddedContent(ShelfContentKind.FLOWER_POT, heldItem)) {
 			if (!playerIn.capabilities.isCreativeMode) {
-				heldItem.stackSize--;
+				heldItem.shrink(1);
 
-				if (heldItem.stackSize <= 0) {
-					playerIn.setHeldItem(hand, null);
+				if (heldItem.getCount() <= 0) {
+					playerIn.setHeldItem(hand, ItemStack.EMPTY);
 				}
 			}
 
@@ -535,7 +536,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 	}
 
 	private ShelfContentKind getEmbeddedContentKindForItem(ItemStack heldItem) {
-		if (heldItem == null || heldItem.stackSize <= 0) {
+		if (heldItem.isEmpty()) {
 			return ShelfContentKind.NONE;
 		}
 
@@ -581,7 +582,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 	}
 
 	private boolean hasRegistryPath(Block block, String path) {
-		return block != null && block.getRegistryName() != null && path.equals(block.getRegistryName().getResourcePath());
+		return block != null && block.getRegistryName() != null && path.equals(block.getRegistryName().getPath());
 	}
 
 	private boolean isItemFromBlock(ItemStack heldItem, Block block) {
@@ -589,7 +590,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 	}
 
 	private boolean isWallShelfItem(ItemStack heldItem) {
-		return heldItem != null && heldItem.stackSize > 0 && heldItem.getItem() instanceof ItemBlock && ((ItemBlock) heldItem.getItem()).getBlock() instanceof WallShelfBlock;
+		return !heldItem.isEmpty() && heldItem.getItem() instanceof ItemBlock && ((ItemBlock) heldItem.getItem()).getBlock() instanceof WallShelfBlock;
 	}
 
 	/**
@@ -657,7 +658,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 		}
 
 		EnumFacing right = this.rotateClockwise(shelfFacing);
-		double lateralOffset = (hitX - 0.5F) * right.getFrontOffsetX() + (hitZ - 0.5F) * right.getFrontOffsetZ();
+		double lateralOffset = (hitX - 0.5F) * right.getXOffset() + (hitZ - 0.5F) * right.getZOffset();
 
 		if (lateralOffset >= 0.0D) {
 			return right;
@@ -694,7 +695,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 			return true;
 		}
 
-		IBlockState placedState = shelfBlock.getStateForPlacement(worldIn, placePos, shelfFacing, hitX, hitY, hitZ, heldItem.getMetadata(), playerIn, heldItem);
+		IBlockState placedState = shelfBlock.getStateForPlacement(worldIn, placePos, shelfFacing, hitX, hitY, hitZ, heldItem.getMetadata(), playerIn, hand);
 
 		if (placedState == null || !worldIn.setBlockState(placePos, placedState, 3)) {
 			return false;
@@ -711,10 +712,10 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 		worldIn.playSound(playerIn, placePos, soundType.getPlaceSound(), SoundCategory.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
 
 		if (!playerIn.capabilities.isCreativeMode) {
-			heldItem.stackSize--;
+			heldItem.shrink(1);
 
-			if (heldItem.stackSize <= 0) {
-				playerIn.setHeldItem(hand, null);
+			if (heldItem.getCount() <= 0) {
+				playerIn.setHeldItem(hand, ItemStack.EMPTY);
 			}
 		}
 
@@ -762,7 +763,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	@SideOnly(Side.CLIENT)
-	public BlockRenderLayer getBlockLayer() {
+	public BlockRenderLayer getRenderLayer() {
 		return BlockRenderLayer.CUTOUT;
 	}
 
@@ -778,14 +779,14 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
+	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, Entity entityIn, boolean isActualState) {
 		ShelfRenderState renderState = this.getRenderState(worldIn, pos, state.getValue(FACING));
 		super.addCollisionBoxToList(pos, entityBox, collidingBoxes, this.getBoardBox(renderState));
 	}
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3))
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3))
 
 				.withProperty(DATA, Boolean.valueOf((meta & 4) != 0));
 	}
@@ -815,7 +816,7 @@ public abstract class WallShelfBlock extends HorizontalFurnitureBlock {
 			List<ItemStack> items = ((WallShelfTile) tile).getEmbeddedItems();
 			if (!items.isEmpty()) {
 				ShelfRenderState render = this.getRenderState(world, pos, state.getValue(FACING));
-				SurfaceDisplayEffects.tickEmbedded(world, new Vec3d(pos).addVector(.5, 0, .5), items.get(0), -render.facing.getHorizontalAngle() + 180, Location.INSET_WALL_SHELF,
+				SurfaceDisplayEffects.tickEmbedded(world, new Vec3d(pos).add(.5, 0, .5), items.get(0), -render.facing.getHorizontalAngle() + 180, Location.INSET_WALL_SHELF,
 						random);
 			}
 		}

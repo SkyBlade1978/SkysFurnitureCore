@@ -83,14 +83,15 @@ public abstract class StorageBenchBlock extends ChairBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
+		ItemStack stack = placer.getHeldItem(hand);
 		EnumFacing front = placer == null ? EnumFacing.SOUTH : placer.getHorizontalFacing().getOpposite();
 		return this.getDefaultState().withProperty(FACING, front).withProperty(PADDED, ItemBlockStorageBench.isPadded(stack));
 	}
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3)).withProperty(PADDED, (meta & 4) != 0);
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3)).withProperty(PADDED, (meta & 4) != 0);
 	}
 
 	@Override
@@ -112,7 +113,7 @@ public abstract class StorageBenchBlock extends ChairBlock {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
 		if (player.isSneaking()) {
 			return false;
 		}
@@ -168,12 +169,12 @@ public abstract class StorageBenchBlock extends ChairBlock {
 		}
 
 		EnumFacing joined = connection(state.getValue(FACING), type);
-		return bounds.union(bounds.offset(joined.getFrontOffsetX() * bounds.minX, 0, joined.getFrontOffsetZ() * bounds.minZ));
+		return bounds.union(bounds.offset(joined.getXOffset() * bounds.minX, 0, joined.getZOffset() * bounds.minZ));
 	}
 
 	@Override
 	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter,
-			List<AxisAlignedBB> collisions, Entity entity) {
+			List<AxisAlignedBB> collisions, Entity entity, boolean isActualState) {
 		if (!(entity instanceof FurnitureSeat)) {
 			addCollisionBoxToList(pos, filter, collisions, this.getBoundingBox(state, world, pos));
 		}
@@ -232,7 +233,7 @@ public abstract class StorageBenchBlock extends ChairBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed) {
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed, BlockPos fromPos) {
 		if (world.isRemote) {
 			return;
 		}
@@ -293,7 +294,7 @@ public abstract class StorageBenchBlock extends ChairBlock {
 		StorageBenchTile bench = getBench(world, pos);
 		if (bench != null) {
 			NBTTagCompound raw = bench.getUnresolvedItems();
-			if (!raw.hasNoTags()) {
+			if (!raw.isEmpty()) {
 				drop.setTagInfo("BlockEntityTag", raw);
 			}
 		}

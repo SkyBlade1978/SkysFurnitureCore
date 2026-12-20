@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 
-import com.google.common.base.Function;
+import java.util.function.Function;
 import com.google.common.collect.ImmutableMap;
 
 import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColour;
@@ -18,7 +18,6 @@ import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.model.ICustomModelLoader;
 import net.minecraftforge.client.model.IModel;
-import net.minecraftforge.client.model.IRetexturableModel;
 import net.minecraftforge.client.model.ModelLoaderRegistry;
 import net.minecraftforge.common.model.IModelState;
 import net.minecraftforge.fml.relauncher.Side;
@@ -43,16 +42,16 @@ public enum UpholsteryModelLoader implements ICustomModelLoader {
 	private static final String ITEM_PREFIX = "models/item/upholstered/";
 
 	@Override public boolean accepts(ResourceLocation location) {
-		if (!inventoryModels.containsKey(location.getResourceDomain())) return false;
-		String path = location.getResourcePath();
+		if (!inventoryModels.containsKey(location.getNamespace())) return false;
+		String path = location.getPath();
 		return path.startsWith(BLOCK_PREFIX) || path.startsWith(ITEM_PREFIX);
 	}
 
 	@Override public IModel loadModel(ResourceLocation location) throws Exception {
-		String path = location.getResourcePath();
+		String path = location.getPath();
 		if (path.startsWith(BLOCK_PREFIX)) {
 			return new ColouredModel(ModelLoaderRegistry.getModel(new ResourceLocation(
-					location.getResourceDomain(), "block/" + path.substring(BLOCK_PREFIX.length()))));
+					location.getNamespace(), "block/" + path.substring(BLOCK_PREFIX.length()))));
 		}
 		String itemPath = path.substring(ITEM_PREFIX.length());
 		int slash = itemPath.indexOf('/');
@@ -63,9 +62,9 @@ public enum UpholsteryModelLoader implements ICustomModelLoader {
 		if (!colour.getSerializedName().equals(colourName))
 			throw new IllegalArgumentException("Unknown upholstered item colour: " + colourName);
 		String itemName = itemPath.substring(slash + 1);
-		String modelName = inventoryModels.get(location.getResourceDomain()).apply(itemName);
+		String modelName = inventoryModels.get(location.getNamespace()).apply(itemName);
 		return new ColouredItemModel(ModelLoaderRegistry.getModel(new ResourceLocation(
-				location.getResourceDomain(), "block/" + modelName)), colour);
+				location.getNamespace(), "block/" + modelName)), colour);
 	}
 
 	@Override public void onResourceManagerReload(IResourceManager manager) { }
@@ -76,9 +75,7 @@ public enum UpholsteryModelLoader implements ICustomModelLoader {
 
 	private static IBakedModel bakeColour(IModel delegate, UpholsteryColour colour, IModelState state,
 			VertexFormat format, Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
-		if (!(delegate instanceof IRetexturableModel))
-			throw new IllegalStateException("Upholstery model is not retexturable: " + delegate);
-		return ((IRetexturableModel)delegate).retexture(ImmutableMap.of("cloth",
+		return delegate.retexture(ImmutableMap.of("cloth",
 				woolTexture(colour).toString())).bake(state, format, textureGetter);
 	}
 

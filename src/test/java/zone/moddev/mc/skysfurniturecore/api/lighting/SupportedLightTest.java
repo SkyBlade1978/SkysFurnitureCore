@@ -43,7 +43,7 @@ public class SupportedLightTest {
 
 		for (int meta = 0; meta < 16; meta++) {
 			assertEquals(meta & 3, lamp.getMetaFromState(lamp.getStateFromMeta(meta)));
-			assertSame(EnumFacing.getHorizontal(meta), lamp.getStateFromMeta(meta).getValue(SupportedLightBlock.FACING));
+			assertSame(EnumFacing.byHorizontalIndex(meta), lamp.getStateFromMeta(meta).getValue(SupportedLightBlock.FACING));
 		}
 	}
 
@@ -101,8 +101,8 @@ public class SupportedLightTest {
 
 	private static void assertPoint(LightEffectPosition position, EnumFacing facing, double x, double y, double z) {
 		Vec3d offset = position.getOffset(facing);
-		assertEquals(x / 16, offset.xCoord, .00000001);
-		assertEquals(y / 16, offset.yCoord, .00000001);
-		assertEquals(z / 16, offset.zCoord, .00000001);
+		assertEquals(x / 16, offset.x, .00000001);
+		assertEquals(y / 16, offset.y, .00000001);
+		assertEquals(z / 16, offset.z, .00000001);
 	}
 }

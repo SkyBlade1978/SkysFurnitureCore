@@ -49,7 +49,7 @@ public final class SurfaceDisplayRenderHelper {
 	 */
 	public static void renderPottedPlant(ItemStack stack, double x, double y, double z,
 			double itemX, double itemZ, double surfaceY) {
-		if (stack == null || stack.stackSize <= 0) return;
+		if (stack == null || stack.getCount() <= 0) return;
 		GlStateManager.pushMatrix();
 		try {
 			GlStateManager.translate(x + itemX, y + surfaceY + 0.46D, z + itemZ);
@@ -260,7 +260,7 @@ public final class SurfaceDisplayRenderHelper {
 		AxisAlignedBB bounds = null;
 		Point3f point = new Point3f();
 		for (int face = -1; face < 6; face++) {
-			for (BakedQuad quad : model.getQuads(state, face < 0 ? null : EnumFacing.getFront(face), 0L)) {
+			for (BakedQuad quad : model.getQuads(state, face < 0 ? null : EnumFacing.byIndex(face), 0L)) {
 				// The side quads follow the sprite outline. The front and back cover the transparent corners too.
 				if (rotation != null && quad.getFace().getAxis() == EnumFacing.Axis.Z) {
 					continue;

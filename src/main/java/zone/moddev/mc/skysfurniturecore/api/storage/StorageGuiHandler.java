@@ -213,7 +213,7 @@ public class StorageGuiHandler implements IGuiHandler {
 
 			StorageBarrelTile barrel = (StorageBarrelTile)tile;
 			int offset = id - BARREL_LABEL;
-			EnumFacing face = EnumFacing.getHorizontal(offset / 2);
+			EnumFacing face = EnumFacing.byHorizontalIndex(offset / 2);
 			EnumHand hand = (offset & 1) == 0 ? EnumHand.MAIN_HAND : EnumHand.OFF_HAND;
 			return new ContainerFurnitureLabel(world, pos, block, tile, barrel.getBarrelLabel(), hand,
 				(sign, text) -> barrel.writeLabel(face, sign, text));

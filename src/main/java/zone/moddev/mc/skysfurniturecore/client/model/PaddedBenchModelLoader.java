@@ -7,7 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-import com.google.common.base.Function;
+import java.util.function.Function;
 import com.google.common.collect.ImmutableMap;
 
 import zone.moddev.mc.skysfurniturecore.api.upholstery.PaddedBenchColour;
@@ -19,7 +19,6 @@ import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.model.ICustomModelLoader;
 import net.minecraftforge.client.model.IModel;
-import net.minecraftforge.client.model.IRetexturableModel;
 import net.minecraftforge.client.model.ModelLoaderRegistry;
 import net.minecraftforge.common.model.IModelState;
 import net.minecraftforge.fml.relauncher.Side;
@@ -51,17 +50,17 @@ public enum PaddedBenchModelLoader implements ICustomModelLoader {
 
 	@Override
 	public boolean accepts(ResourceLocation modelLocation) {
-		if (!namespaces.contains(modelLocation.getResourceDomain())) {
+		if (!namespaces.contains(modelLocation.getNamespace())) {
 			return false;
 		}
-		String path = modelLocation.getResourcePath();
+		String path = modelLocation.getPath();
 		return path.startsWith(ITEM_PREFIX) || path.startsWith(COLOURED_ITEM_PREFIX)
 				|| path.startsWith(BLOCK_PREFIX);
 	}
 
 	@Override
 	public IModel loadModel(ResourceLocation modelLocation) throws Exception {
-		String path = modelLocation.getResourcePath();
+		String path = modelLocation.getPath();
 		if (path.startsWith(COLOURED_ITEM_PREFIX)) {
 			String itemPath = path.substring(COLOURED_ITEM_PREFIX.length());
 			int separator = itemPath.indexOf('/');
@@ -76,14 +75,14 @@ public enum PaddedBenchModelLoader implements ICustomModelLoader {
 			}
 
 			IModel delegate = ModelLoaderRegistry.getModel(new ResourceLocation(
-					modelLocation.getResourceDomain(), "block/" + itemPath.substring(separator + 1)));
+					modelLocation.getNamespace(), "block/" + itemPath.substring(separator + 1)));
 			return new ColouredItemModel(delegate, colour);
 		}
 
 		String delegatePath = path.substring(path.startsWith(BLOCK_PREFIX)
 				? BLOCK_PREFIX.length() : ITEM_PREFIX.length());
 		IModel delegate = ModelLoaderRegistry.getModel(
-				new ResourceLocation(modelLocation.getResourceDomain(), "block/" + delegatePath));
+				new ResourceLocation(modelLocation.getNamespace(), "block/" + delegatePath));
 		return new ColouredModel(delegate);
 	}
 
@@ -103,14 +102,10 @@ public enum PaddedBenchModelLoader implements ICustomModelLoader {
 	 */
 	public static PaddedBenchBakedModel bakeVariants(IModel delegate, IModelState state,
 			VertexFormat format, Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
-		if (!(delegate instanceof IRetexturableModel)) {
-			throw new IllegalStateException("Padded bench model is not retexturable: " + delegate);
-		}
-
 		Map<PaddedBenchColour, IBakedModel> variants =
 				new EnumMap<>(PaddedBenchColour.class);
 		for (PaddedBenchColour colour : PaddedBenchColour.values()) {
-			IModel coloured = ((IRetexturableModel)delegate).retexture(ImmutableMap.of(
+			IModel coloured = delegate.retexture(ImmutableMap.of(
 					"upholstery", woolTexture(colour).toString()));
 			variants.put(colour, coloured.bake(state, format, textureGetter));
 		}
@@ -120,10 +115,7 @@ public enum PaddedBenchModelLoader implements ICustomModelLoader {
 	private static IBakedModel bakeVariant(IModel delegate, PaddedBenchColour colour,
 			IModelState state, VertexFormat format,
 			Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
-		if (!(delegate instanceof IRetexturableModel)) {
-			throw new IllegalStateException("Padded bench model is not retexturable: " + delegate);
-		}
-		IModel coloured = ((IRetexturableModel)delegate).retexture(ImmutableMap.of(
+		IModel coloured = delegate.retexture(ImmutableMap.of(
 				"upholstery", woolTexture(colour).toString()));
 		return coloured.bake(state, format, textureGetter);
 	}

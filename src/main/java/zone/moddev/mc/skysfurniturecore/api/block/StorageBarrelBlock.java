@@ -84,7 +84,8 @@ public abstract class StorageBarrelBlock extends FurnitureBarrelBlock {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		if (FurnitureLabel.isSign(held) || (held == null && isLabelHit(state, world, pos, player))) {
 			EnumFacing face = side.getAxis().isHorizontal() ? side : player.getHorizontalFacing().getOpposite();
 			if (!world.isRemote) {
@@ -102,9 +103,9 @@ public abstract class StorageBarrelBlock extends FurnitureBarrelBlock {
 						&& player.canPlayerEdit(pos, side, held)) {
 					int accepted = barrel.getBulkStorage().deposit(held, false);
 					if (accepted > 0 && !player.capabilities.isCreativeMode) {
-						held.stackSize -= accepted;
-						if (held.stackSize == 0) {
-							player.setHeldItem(hand, null);
+						held.shrink(accepted);
+						if (held.getCount() == 0) {
+							player.setHeldItem(hand, ItemStack.EMPTY);
 						}
 					}
 				}
@@ -117,7 +118,7 @@ public abstract class StorageBarrelBlock extends FurnitureBarrelBlock {
 			}
 		}
 
-		return super.onBlockActivated(world, pos, state, player, hand, held, side, hitX, hitY, hitZ);
+		return super.onBlockActivated(world, pos, state, player, hand, side, hitX, hitY, hitZ);
 	}
 
 	/**
@@ -149,7 +150,7 @@ public abstract class StorageBarrelBlock extends FurnitureBarrelBlock {
 		}
 
 		EnumFacing face = barrel.getLabelFacing();
-		if ((end.xCoord - start.xCoord) * face.getFrontOffsetX() + (end.zCoord - start.zCoord) * face.getFrontOffsetZ() >= 0) {
+		if ((end.x - start.x) * face.getXOffset() + (end.z - start.z) * face.getZOffset() >= 0) {
 			return body;
 		}
 
@@ -228,7 +229,7 @@ public abstract class StorageBarrelBlock extends FurnitureBarrelBlock {
 		}
 
 		if (hand == EnumHand.MAIN_HAND && FluidUtil.getFluidHandler(stack) != null) {
-			FluidUtil.interactWithFluidHandler(stack, barrel.getFluidHandler(), player);
+			FluidUtil.interactWithFluidHandler(player, hand, barrel.getFluidHandler());
 			barrel.markForFluidUpdate();
 			return true;
 		}

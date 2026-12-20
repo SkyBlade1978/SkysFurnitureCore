@@ -71,7 +71,7 @@ public abstract class MultipartBedBlock extends HorizontalFurnitureBlock {
 	/** Builds a block-only state carrier under the content mod's existing registry name. */
 	final MultipartBedBlock createHiddenBlock(ResourceLocation id) {
 		MultipartBedBlock owner = this;
-		MultipartBedBlock hidden = new MultipartBedBlock(this.blockMaterial, this.blockResistance, this.blockHardness) {
+		MultipartBedBlock hidden = new MultipartBedBlock(this.material, this.blockResistance, this.blockHardness) {
 			private BedDefinition layout;
 
 			{
@@ -117,7 +117,7 @@ public abstract class MultipartBedBlock extends HorizontalFurnitureBlock {
 			}
 		};
 		hidden.setRegistryName(id);
-		hidden.setUnlocalizedName(id.getResourceDomain() + "." + id.getResourcePath());
+		hidden.setTranslationKey(id.getNamespace() + "." + id.getPath());
 		return hidden;
 	}
 
@@ -158,12 +158,12 @@ public abstract class MultipartBedBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public int getFlammability(IBlockAccess world, BlockPos pos, EnumFacing face) {
-		return this.blockMaterial == Material.WOOD ? 20 : 0;
+		return this.material == Material.WOOD ? 20 : 0;
 	}
 
 	@Override
 	public int getFireSpreadSpeed(IBlockAccess world, BlockPos pos, EnumFacing face) {
-		return this.blockMaterial == Material.WOOD ? 5 : 0;
+		return this.material == Material.WOOD ? 5 : 0;
 	}
 
 	@Override
@@ -189,7 +189,7 @@ public abstract class MultipartBedBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		EnumFacing facing = placer.getHorizontalFacing().getOpposite();
 		if (!this.canPlaceStructure(world, pos, facing)) {
 			for (EnumFacing alternative : EnumFacing.Plane.HORIZONTAL) {
@@ -235,7 +235,7 @@ public abstract class MultipartBedBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
 		if (world.isRemote) return true;
 		BlockPos sleep = this.getSleepPosition(pos, state);
 		if (!(world.getBlockState(sleep).getBlock() instanceof MultipartBedBlock)) return true;
@@ -247,13 +247,13 @@ public abstract class MultipartBedBlock extends HorizontalFurnitureBlock {
 
 		for (EntityPlayer occupant : world.playerEntities) {
 			if (occupant.isPlayerSleeping() && sleep.equals(occupant.bedLocation)) {
-				player.sendStatusMessage(new TextComponentTranslation("tile.bed.occupied"));
+				player.sendStatusMessage(new TextComponentTranslation("tile.bed.occupied"), true);
 				return true;
 			}
 		}
 		EntityPlayer.SleepResult result = player.trySleep(sleep);
-		if (result == EntityPlayer.SleepResult.NOT_POSSIBLE_NOW) player.sendStatusMessage(new TextComponentTranslation("tile.bed.noSleep"));
-		else if (result == EntityPlayer.SleepResult.NOT_SAFE) player.sendStatusMessage(new TextComponentTranslation("tile.bed.notSafe"));
+		if (result == EntityPlayer.SleepResult.NOT_POSSIBLE_NOW) player.sendStatusMessage(new TextComponentTranslation("tile.bed.noSleep"), true);
+		else if (result == EntityPlayer.SleepResult.NOT_SAFE) player.sendStatusMessage(new TextComponentTranslation("tile.bed.notSafe"), true);
 		return true;
 	}
 
@@ -321,7 +321,7 @@ public abstract class MultipartBedBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity) {
+	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity, boolean isActualState) {
 		addCollisionBoxToList(pos, filter, boxes, this.getBoundingBox(state, world, pos));
 	}
 
@@ -331,11 +331,11 @@ public abstract class MultipartBedBlock extends HorizontalFurnitureBlock {
 		BlockPos sleep = this.getSleepPosition(pos, state);
 		EnumFacing direction = this.getBedDirection(state, world, pos);
 		for (int row = 0; row <= 1; row++) {
-			int minX = sleep.getX() - direction.getFrontOffsetX() * row - 1;
-			int minZ = sleep.getZ() - direction.getFrontOffsetZ() * row - 1;
+			int minX = sleep.getX() - direction.getXOffset() * row - 1;
+			int minZ = sleep.getZ() - direction.getZOffset() * row - 1;
 			for (int x = minX; x <= minX + 2; x++) for (int z = minZ; z <= minZ + 2; z++) {
 				BlockPos exit = new BlockPos(x, sleep.getY(), z);
-				if (world.getBlockState(exit.down()).isFullyOpaque() && !world.getBlockState(exit).getMaterial().isSolid()
+				if (world.getBlockState(exit.down()).isTopSolid() && !world.getBlockState(exit).getMaterial().isSolid()
 						&& !world.getBlockState(exit.up()).getMaterial().isSolid()) return exit;
 			}
 		}

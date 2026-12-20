@@ -1,5 +1,7 @@
 package zone.moddev.mc.skysfurniturecore.api.item;
 
+import net.minecraft.client.util.ITooltipFlag;
+import net.minecraft.util.NonNullList;
 import java.util.List;
 import java.util.Objects;
 
@@ -13,7 +15,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -56,7 +57,7 @@ public final class ItemBlockProduceFurniture extends ItemBlock {
 	 * @return whether it is a tray
 	 */
 	public static boolean isTray(ItemStack stack) {
-		return stack != null && stack.stackSize > 0 && stack.getItem() instanceof ItemBlockProduceFurniture
+		return stack != null && stack.getCount() > 0 && stack.getItem() instanceof ItemBlockProduceFurniture
 			&& !((ItemBlockProduceFurniture)stack.getItem()).isRack();
 	}
 
@@ -98,7 +99,7 @@ public final class ItemBlockProduceFurniture extends ItemBlock {
 		NBTTagCompound tag = new NBTTagCompound();
 		tag.setString(ProduceTray.WOOD_TAG, wood);
 		ItemStack stack = variant(block, tag);
-		stack.stackSize = count;
+		stack.setCount(count);
 		return stack;
 	}
 
@@ -125,15 +126,19 @@ public final class ItemBlockProduceFurniture extends ItemBlock {
 	}
 
 	@Override
-	public String getUnlocalizedName(ItemStack stack) {
+	public String getTranslationKey(ItemStack stack) {
 		String wood = wood(stack);
-		return super.getUnlocalizedName(stack) + "." + (FurnitureWoods.getEnabledWoodSuffixes(this.block).contains(wood)
+		return super.getTranslationKey(stack) + "." + (FurnitureWoods.getEnabledWoodSuffixes(this.block).contains(wood)
 			? wood : ProduceTray.DEFAULT_WOOD);
 	}
 
 	@Override
 	@SideOnly(Side.CLIENT)
-	public void getSubItems(Item item, CreativeTabs tab, List<ItemStack> stacks) {
+	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> stacks) {
+		if (!this.isInCreativeTab(tab)) {
+			return;
+		}
+
 		for (String wood : FurnitureWoods.getEnabledWoodSuffixes(this.block)) {
 			stacks.add(empty(this.block, wood, 1));
 		}
@@ -141,20 +146,21 @@ public final class ItemBlockProduceFurniture extends ItemBlock {
 
 	@Override
 	@SideOnly(Side.CLIENT)
-	public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean advanced) {
+	public void addInformation(ItemStack stack, World world, List<String> tooltip, ITooltipFlag flag) {
 		ProduceTray tray = unpack(stack);
 		ItemStack contents = tray.getContents();
 		if (contents != null) {
-			tooltip.add(contents.stackSize + " × " + contents.getDisplayName());
+			tooltip.add(contents.getCount() + " × " + contents.getDisplayName());
 		} else if (tray.isPacked()) {
 			tooltip.add(I18n.format(this.unavailableContentsTooltipKey));
 		}
 	}
 
 	@Override
-	public EnumActionResult onItemUse(ItemStack stack, EntityPlayer player, World world, BlockPos pos, EnumHand hand,
+	public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand,
 			EnumFacing side, float x, float y, float z) {
-		EnumActionResult result = super.onItemUse(stack, player, world, pos, hand, side, x, y, z);
+		ItemStack stack = player.getHeldItem(hand);
+		EnumActionResult result = super.onItemUse(player, world, pos, hand, side, x, y, z);
 		if (result == EnumActionResult.SUCCESS && player.capabilities.isCreativeMode && !this.isRack()
 				&& stack.hasTagCompound()) {
 			// The Creative interaction restores stack count after placement. Transfer the saved contents only once.

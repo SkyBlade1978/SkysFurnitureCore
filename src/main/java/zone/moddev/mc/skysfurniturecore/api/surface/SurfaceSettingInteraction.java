@@ -47,6 +47,7 @@ public final class SurfaceSettingInteraction {
 	public static Result handle(SurfaceSettingHost host, EntityPlayer player, EnumHand hand,
 			ItemStack held, float hitX, float hitZ, EnumFacing.Axis forcedAxis, boolean allowSingleton) {
 		if (host == null || player == null) return Result.NOT_HANDLED;
+		if (held == null) held = ItemStack.EMPTY;
 		SurfaceSetting setting = host.getSurfaceSetting();
 		Slot target = setting.findTarget(hitX, hitZ);
 		ItemStack displayed = setting.getItem(target);
@@ -57,13 +58,13 @@ public final class SurfaceSettingInteraction {
 		}
 
 		// A held vase adds to the pair. Empty hands retrieve the vase already on the surface.
-		if (displayed != null && held != null && SurfaceSetting.classify(displayed) == SurfaceSetting.Category.VASE
+		if (displayed != null && !held.isEmpty() && SurfaceSetting.classify(displayed) == SurfaceSetting.Category.VASE
 				&& SurfaceSetting.classify(held) == SurfaceSetting.Category.VASE) {
 			target = null;
 		}
 
 		if (target != null) {
-			if (held == null || held.stackSize <= 0
+			if (held.isEmpty()
 					|| (ItemStack.areItemsEqual(displayed, held)
 						&& ItemStack.areItemStackTagsEqual(displayed, held))) {
 				boolean last = setting.getItemCount() == 1;
@@ -78,7 +79,7 @@ public final class SurfaceSettingInteraction {
 			}
 			return Result.HANDLED;
 		}
-		if (held == null || held.stackSize <= 0) return Result.NOT_HANDLED;
+		if (held.isEmpty()) return Result.NOT_HANDLED;
 		boolean settingItem = SurfaceSetting.isSettingItem(held);
 		if ((!allowSingleton && !settingItem)
 				|| !setting.canInsert(held, player.getHorizontalFacing(), hitX, hitZ, forcedAxis)) {
@@ -87,7 +88,7 @@ public final class SurfaceSettingInteraction {
 		if (!player.getEntityWorld().isRemote
 				&& setting.insert(held, player.getHorizontalFacing(), hitX, hitZ, forcedAxis)) {
 			host.markSurfaceSettingChanged();
-			if (!player.capabilities.isCreativeMode && --held.stackSize <= 0) player.setHeldItem(hand, null);
+			if (!player.capabilities.isCreativeMode) held.shrink(1);
 		}
 		return Result.HANDLED;
 	}

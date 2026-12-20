@@ -381,14 +381,14 @@ public abstract class ShelvingUnitTile extends DisplayStorageTile {
 			}
 
 			ItemStack stored = stack.copy();
-			stored.stackSize = 1;
+			stored.setCount(1);
 			this.media.add(stored);
 			this.mediaRevision++;
 			return true;
 		}
 
 		private boolean canAddMedia(ItemStack stack, boolean loading) {
-			return stack != null && stack.stackSize > 0 && !this.setting.hasAnyItem()
+			return stack != null && stack.getCount() > 0 && !this.setting.hasAnyItem()
 				&& (loading || this.media.size() < shelfCapacity(stack))
 				&& (this.media.isEmpty() || matchesDisplay(this.media.get(0), stack));
 		}
@@ -478,8 +478,8 @@ public abstract class ShelvingUnitTile extends DisplayStorageTile {
 				for (ItemStack existing : inventory.mainInventory) {
 					if (existing != null && existing.isStackable() && ItemStack.areItemsEqual(existing, stack)
 							&& ItemStack.areItemStackTagsEqual(existing, stack)
-							&& existing.stackSize < Math.min(existing.getMaxStackSize(), inventory.getInventoryStackLimit())) {
-						existing.stackSize++;
+							&& existing.getCount() < Math.min(existing.getMaxStackSize(), inventory.getInventoryStackLimit())) {
+						existing.grow(1);
 						this.removeMedia(index);
 						inventory.markDirty();
 						this.markSurfaceSettingChanged();
@@ -528,7 +528,7 @@ public abstract class ShelvingUnitTile extends DisplayStorageTile {
 			this.mediaRevision++;
 			NBTTagList items = compound.getTagList("MediaItems", 10);
 			for (int index = 0; index < items.tagCount(); index++) {
-				this.addMedia(ItemStack.loadItemStackFromNBT(items.getCompoundTagAt(index)), true);
+				this.addMedia(new ItemStack(items.getCompoundTagAt(index)), true);
 			}
 
 			this.migrateSurfaceMedia();
@@ -585,12 +585,12 @@ public abstract class ShelvingUnitTile extends DisplayStorageTile {
 
 		@Override
 		public double getSurfaceOffsetX() {
-			return getFacing().getFrontOffsetX() * getWallOffset();
+			return getFacing().getXOffset() * getWallOffset();
 		}
 
 		@Override
 		public double getSurfaceOffsetZ() {
-			return getFacing().getFrontOffsetZ() * getWallOffset();
+			return getFacing().getZOffset() * getWallOffset();
 		}
 
 		@Override
@@ -608,8 +608,8 @@ public abstract class ShelvingUnitTile extends DisplayStorageTile {
 			EnumFacing left = facing.rotateY();
 			double lateral = this.getDisplayDefinition().bottleAcross(index);
 			double depth = this.getDisplayDefinition().bottleDepth(index);
-			return new Vec3d(lateral * left.getFrontOffsetX() + depth * facing.getFrontOffsetX(), 0,
-				lateral * left.getFrontOffsetZ() + depth * facing.getFrontOffsetZ());
+			return new Vec3d(lateral * left.getXOffset() + depth * facing.getXOffset(), 0,
+				lateral * left.getZOffset() + depth * facing.getZOffset());
 		}
 
 		/**
@@ -639,8 +639,8 @@ public abstract class ShelvingUnitTile extends DisplayStorageTile {
 			double scale = this.getBottleScale(bottle);
 			return new AxisAlignedBB(bounds.minX * scale, bounds.minY * scale, bounds.minZ * scale,
 				bounds.maxX * scale, bounds.maxY * scale, bounds.maxZ * scale)
-				.offset(0.5D + this.getSurfaceOffsetX() + offset.xCoord, this.getSurfaceHeight(),
-					0.5D + this.getSurfaceOffsetZ() + offset.zCoord);
+				.offset(0.5D + this.getSurfaceOffsetX() + offset.x, this.getSurfaceHeight(),
+					0.5D + this.getSurfaceOffsetZ() + offset.z);
 		}
 
 		/**

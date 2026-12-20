@@ -34,7 +34,7 @@ public final class FurnitureWoods {
 	 */
 	public static List<String> getEnabledWoodSuffixes(Block block) {
 		return block == null || block.getRegistryName() == null ? VANILLA
-			: getEnabledWoodSuffixes(block.getRegistryName().getResourceDomain());
+			: getEnabledWoodSuffixes(block.getRegistryName().getNamespace());
 	}
 
 	/**

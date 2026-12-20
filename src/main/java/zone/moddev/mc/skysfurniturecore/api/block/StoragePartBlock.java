@@ -47,7 +47,7 @@ public final class StoragePartBlock extends Block {
 	}
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(StorageBlock.FACING, EnumFacing.getHorizontal(meta & 3));
+		return this.getDefaultState().withProperty(StorageBlock.FACING, EnumFacing.byHorizontalIndex(meta & 3));
 	}
 	@Override
 	public int getMetaFromState(IBlockState state) {
@@ -102,9 +102,9 @@ public final class StoragePartBlock extends Block {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float x, float y, float z) {
+			EnumHand hand, EnumFacing side, float x, float y, float z) {
 		GridStorageBlock block = this.block(world, pos);
-		return block != null && block.activatePart(world, pos, player, new Vec3d(pos).addVector(x, y, z));
+		return block != null && block.activatePart(world, pos, player, new Vec3d(pos).add(x, y, z));
 	}
 
 	@Override
@@ -115,7 +115,7 @@ public final class StoragePartBlock extends Block {
 
 	@Override
 	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter,
-			List<AxisAlignedBB> collisions, Entity entity) {
+			List<AxisAlignedBB> collisions, Entity entity, boolean isActualState) {
 		GridStorageBlock block = this.block(world, pos);
 		if (block != null) for (AxisAlignedBB box : block.boxesForPart(world, pos)) addCollisionBoxToList(pos, filter, collisions, box);
 	}

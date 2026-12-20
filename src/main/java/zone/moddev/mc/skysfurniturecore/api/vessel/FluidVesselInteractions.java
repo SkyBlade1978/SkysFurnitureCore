@@ -66,7 +66,7 @@ public final class FluidVesselInteractions {
 	 * @return accepting handler, or null
 	 */
 	public static Handler find(ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0) {
+		if (stack == null || stack.getCount() <= 0) {
 			return null;
 		}
 

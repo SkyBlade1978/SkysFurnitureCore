@@ -52,7 +52,7 @@ public abstract class LightMountBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta));
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta));
 	}
 
 	@Override
@@ -166,8 +166,7 @@ public abstract class LightMountBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
-
+	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		if (side.getAxis().isHorizontal() && canPlaceAt(world, pos, side)) {
 			Block wall = getWallVariant();
 			EnumFacing attachFace = side;
@@ -183,14 +182,14 @@ public abstract class LightMountBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
 		if (!this.canPlaceOn(worldIn, pos.down())) {
 			if (!worldIn.isRemote) {
 				this.dropBlockAsItem(worldIn, pos, state, 0);
 			}
 			worldIn.setBlockToAir(pos);
 		}
-		super.neighborChanged(state, worldIn, pos, blockIn);
+		super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
 		this.schedulePoweredTransition(worldIn, pos);
 	}
 
@@ -199,7 +198,7 @@ public abstract class LightMountBlock extends HorizontalFurnitureBlock {
 		super.onBlockAdded(world, pos, state);
 
 		if (!world.isRemote && this.getLightDefinition().getPoweredTarget() != null) {
-			this.neighborChanged(state, world, pos, this);
+			this.neighborChanged(state, world, pos, this, pos);
 		}
 	}
 
@@ -279,7 +278,7 @@ public abstract class LightMountBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity) {
+	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity, boolean isActualState) {
 		for (AxisAlignedBB box : this.getLightDefinition().getGeometry().get(state.getValue(HorizontalFurnitureBlock.FACING)).collision) {
 			addCollisionBoxToList(pos, filter, boxes, box);
 		}
@@ -296,8 +295,9 @@ public abstract class LightMountBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY,
+	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY,
 			float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		if (this.tryUseItem(world, pos, state, player, held))
 			return true;
 
@@ -307,7 +307,7 @@ public abstract class LightMountBlock extends HorizontalFurnitureBlock {
 		if (!world.isRemote) {
 			this.getLightAppearance().replace(world, pos, inserted.getDefaultState().withProperty(FACING, state.getValue(FACING)), 3);
 			if (!player.capabilities.isCreativeMode)
-				held.stackSize--;
+				held.shrink(1);
 		}
 		return true;
 	}

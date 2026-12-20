@@ -75,8 +75,8 @@ public class StorageBlockTest {
 		ItemStack apple = new ItemStack(Items.APPLE).setStackDisplayName("Stored separately");
 		tile.getDrawer("supplies").setInventorySlotContents(17, apple);
 		assertTrue(ItemStack.areItemStacksEqual(apple, tile.getDrawer("supplies").getStackInSlot(17)));
-		assertNull(tile.getDrawer("linen").getStackInSlot(0));
-		assertNull(tile.getDrawer("tools").getStackInSlot(0));
+		assertTrue(tile.getDrawer("linen").getStackInSlot(0).isEmpty());
+		assertTrue(tile.getDrawer("tools").getStackInSlot(0).isEmpty());
 
 		DrawerDefinition[] returned = block.getDrawers();
 		returned[0] = null;

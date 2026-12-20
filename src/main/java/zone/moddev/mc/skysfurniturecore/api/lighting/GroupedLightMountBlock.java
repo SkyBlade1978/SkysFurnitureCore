@@ -47,13 +47,14 @@ public abstract class GroupedLightMountBlock extends RemovableLightMountBlock {
 	}
 
 	@Override
-	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX,
+	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX,
 			float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 		if (this.tryUseItem(worldIn, pos, state, playerIn, heldItem)) {
 			return true;
 		}
 
-		if (heldItem == null || heldItem.stackSize <= 0 || heldItem.getItem() == Item.getItemFromBlock(this.getContentBlock())) {
+		if (heldItem.isEmpty() || heldItem.getItem() == Item.getItemFromBlock(this.getContentBlock())) {
 			if (!worldIn.isRemote) {
 				this.getLightAppearance().replace(worldIn, pos, getEmptyVariant().getDefaultState().withProperty(FACING, state.getValue(FACING)), 3);
 				giveContent(playerIn, hand, heldItem, this.getLightDefinition().getContentCount());
@@ -84,14 +85,14 @@ public abstract class GroupedLightMountBlock extends RemovableLightMountBlock {
 		int remaining = count;
 		Item contentItem = Item.getItemFromBlock(this.getContentBlock());
 
-		if (heldItem == null || heldItem.stackSize <= 0) {
+		if (heldItem.isEmpty()) {
 			playerIn.setHeldItem(hand, new ItemStack(this.getContentBlock(), remaining));
 			return;
 		}
 
-		if (heldItem.getItem() == contentItem && heldItem.stackSize < heldItem.getMaxStackSize()) {
-			int added = Math.min(heldItem.getMaxStackSize() - heldItem.stackSize, remaining);
-			heldItem.stackSize += added;
+		if (heldItem.getItem() == contentItem && heldItem.getCount() < heldItem.getMaxStackSize()) {
+			int added = Math.min(heldItem.getMaxStackSize() - heldItem.getCount(), remaining);
+			heldItem.grow(added);
 			remaining -= added;
 		}
 

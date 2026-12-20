@@ -62,7 +62,7 @@ public abstract class BottleRackTile extends DisplayStorageTile {
 	 */
 	public boolean hasBottle(int slot) {
 		ItemStack bottle = this.getBottle(slot);
-		return bottle != null && bottle.stackSize > 0;
+		return bottle != null && bottle.getCount() > 0;
 	}
 
 	/**
@@ -121,12 +121,12 @@ public abstract class BottleRackTile extends DisplayStorageTile {
 	 * @return whether insertion succeeded
 	 */
 	public boolean insertBottle(int slot, ItemStack itemStack, EnumFacing facing) {
-		if (!this.isValidSlot(slot) || !this.isSlotEmpty(slot) || itemStack == null || itemStack.stackSize <= 0) {
+		if (!this.isValidSlot(slot) || !this.isSlotEmpty(slot) || itemStack == null || itemStack.getCount() <= 0) {
 			return false;
 		}
 
 		ItemStack storedStack = itemStack.copy();
-		storedStack.stackSize = 1;
+		storedStack.setCount(1);
 		this.bottles[slot] = storedStack;
 		this.bottleFacings[slot] = this.getFacingByte(facing);
 		this.markForUpdate();
@@ -164,7 +164,7 @@ public abstract class BottleRackTile extends DisplayStorageTile {
 		for (int i = 0; i < this.bottles.length; i++) {
 			ItemStack itemStack = this.bottles[i];
 
-			if (itemStack != null && itemStack.stackSize > 0) {
+			if (itemStack != null && itemStack.getCount() > 0) {
 				drops.add(itemStack);
 				this.bottles[i] = null;
 				this.bottleFacings[i] = -1;
@@ -197,7 +197,7 @@ public abstract class BottleRackTile extends DisplayStorageTile {
 			int slot = itemTag.getByte("Slot") & 255;
 
 			if (this.isValidSlot(slot)) {
-				this.bottles[slot] = ItemStack.loadItemStackFromNBT(itemTag);
+				this.bottles[slot] = new ItemStack(itemTag);
 				this.bottleFacings[slot] = itemTag.hasKey("Facing") && this.isValidFacing(itemTag.getByte("Facing"))
 					? itemTag.getByte("Facing") : -1;
 			}
@@ -212,7 +212,7 @@ public abstract class BottleRackTile extends DisplayStorageTile {
 		for (int i = 0; i < this.bottles.length; i++) {
 			ItemStack itemStack = this.bottles[i];
 
-			if (itemStack != null && itemStack.stackSize > 0) {
+			if (itemStack != null && itemStack.getCount() > 0) {
 				NBTTagCompound itemTag = new NBTTagCompound();
 				itemTag.setByte("Slot", (byte)i);
 				if (this.isValidFacing(this.bottleFacings[i])) {
@@ -263,7 +263,7 @@ public abstract class BottleRackTile extends DisplayStorageTile {
 			return fallback;
 		}
 
-		return EnumFacing.getHorizontal(this.bottleFacings[slot]);
+		return EnumFacing.byHorizontalIndex(this.bottleFacings[slot]);
 	}
 
 	private void clearBottles() {

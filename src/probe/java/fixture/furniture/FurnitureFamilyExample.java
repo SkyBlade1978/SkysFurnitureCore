@@ -1,5 +1,6 @@
 package fixture.furniture;
 
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import zone.moddev.mc.skysfurniturecore.api.bedding.MultipartBedBlock;
 import zone.moddev.mc.skysfurniturecore.api.block.ConnectedRackBlock;
 import zone.moddev.mc.skysfurniturecore.api.block.CrateBlock;
@@ -93,7 +94,7 @@ final class FurnitureFamilyExample {
 
 		});
 		this.reservation = new SurfaceDisplayBlocker();
-		GameRegistry.register(this.reservation.setRegistryName(namespace, "reservation"));
+		ForgeRegistries.BLOCKS.register(this.reservation.setRegistryName(namespace, "reservation"));
 		SurfaceDisplayBlocker.register(namespace, this.reservation);
 		this.shelf = register(namespace, "shelf", new ShelvingUnitBlock(Material.WOOD, 5, 2) {
 			@Override
@@ -112,8 +113,8 @@ final class FurnitureFamilyExample {
 			GameRegistry.registerTileEntity(ExampleProduce.class, "corefurnitureexample:family_produce");
 			crateRegistered = true;
 		}
-		GameRegistry.register(this.crate.setRegistryName(namespace, "crate"));
-		GameRegistry.register(new ItemBlockCrate(this.crate).setRegistryName(this.crate.getRegistryName()));
+		ForgeRegistries.BLOCKS.register(this.crate.setRegistryName(namespace, "crate"));
+		ForgeRegistries.ITEMS.register(new ItemBlockCrate(this.crate).setRegistryName(this.crate.getRegistryName()));
 		this.bed = register(namespace, "bed", new ExampleBed(height));
 		this.drawer = new DrawerDefinition("pantry", "Pantry", slots, new AxisAlignedBB(0, 0, 0, 1, 1, 0.125D));
 		this.tray = registerProduce(namespace, "produce_tray", false);
@@ -121,7 +122,7 @@ final class FurnitureFamilyExample {
 	}
 
 	static void verify(MinecraftServer server, FurnitureFamilyExample first, FurnitureFamilyExample second) {
-		WorldServer world = server.worldServerForDimension(0);
+		WorldServer world = server.getWorld(0);
 		BlockPos pos = new BlockPos(60, 85, 60);
 		verifyTables(world, pos, first, second);
 		TallSeatExample.verify(world, pos.east(25), first.tallChair);
@@ -149,13 +150,15 @@ final class FurnitureFamilyExample {
 		ItemStack foreign = ItemBlockProduceFurniture.pack(other.tray, packed);
 		NBTTagCompound before = foreign.writeToNBT(new NBTTagCompound());
 
+		player.setHeldItem(EnumHand.MAIN_HAND, foreign);
 		require(!owner.produceRack.onBlockActivated(world, pos, world.getBlockState(pos), player,
-			EnumHand.MAIN_HAND, foreign, EnumFacing.NORTH, 0.5F, 0.3F, 0.5F), "Reject another content mod's tray style");
+			EnumHand.MAIN_HAND, EnumFacing.NORTH, 0.5F, 0.3F, 0.5F), "Reject another content mod's tray style");
 		require(rack.getTray(0) == null && before.equals(foreign.writeToNBT(new NBTTagCompound())),
 			"Rejected trays keep their exact item identity and contents");
 		ItemStack matching = ItemBlockProduceFurniture.empty(owner.tray, "birch", 2);
+		player.setHeldItem(EnumHand.MAIN_HAND, matching);
 		require(owner.produceRack.onBlockActivated(world, pos, world.getBlockState(pos), player,
-			EnumHand.MAIN_HAND, matching, EnumFacing.NORTH, 0.5F, 0.3F, 0.5F), "Accept this content mod's tray");
+			EnumHand.MAIN_HAND, EnumFacing.NORTH, 0.5F, 0.3F, 0.5F), "Accept this content mod's tray");
 		require(rack.getTray(0) != null && "birch".equals(rack.getTray(0).getWood()), "Preserve the tray's wood choice");
 		rack.setTray(3, packed);
 		ProduceFurnitureTile loaded = (ProduceFurnitureTile)TileEntity.create(world, rack.serializeNBT());
@@ -176,8 +179,8 @@ final class FurnitureFamilyExample {
 			@Override protected Block getTrayBlock() { return Block.REGISTRY.getObject(new net.minecraft.util.ResourceLocation(namespace, "produce_tray")); }
 			@Override public TileEntity createTileEntity(World world, IBlockState state) { return new ExampleProduce(); }
 		};
-		GameRegistry.register(block.setRegistryName(namespace, name));
-		GameRegistry.register(new ItemBlockProduceFurniture(block).setRegistryName(block.getRegistryName()));
+		ForgeRegistries.BLOCKS.register(block.setRegistryName(namespace, name));
+		ForgeRegistries.ITEMS.register(new ItemBlockProduceFurniture(block).setRegistryName(block.getRegistryName()));
 		return block;
 	}
 
@@ -294,8 +297,8 @@ final class FurnitureFamilyExample {
 	}
 
 	private static <T extends Block> T register(String namespace, String name, T block) {
-		GameRegistry.register(block.setRegistryName(namespace, name));
-		GameRegistry.register(new ItemBlock(block).setRegistryName(block.getRegistryName()));
+		ForgeRegistries.BLOCKS.register(block.setRegistryName(namespace, name));
+		ForgeRegistries.ITEMS.register(new ItemBlock(block).setRegistryName(block.getRegistryName()));
 		return block;
 	}
 
@@ -331,7 +334,7 @@ final class FurnitureFamilyExample {
 
 		@Override public zone.moddev.mc.skysfurniturecore.api.bedding.BedDefinition getBedDefinition() { return this.bed; }
 		@Override protected net.minecraft.block.state.BlockStateContainer createBlockState() { return new net.minecraft.block.state.BlockStateContainer(this, FACING, CELL); }
-		@Override public IBlockState getStateFromMeta(int meta) { return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3)).withProperty(CELL, (meta >> 2) % 3); }
+		@Override public IBlockState getStateFromMeta(int meta) { return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3)).withProperty(CELL, (meta >> 2) % 3); }
 		@Override public int getMetaFromState(IBlockState state) { return state.getValue(FACING).getHorizontalIndex() | state.getValue(CELL) << 2; }
 	}
 

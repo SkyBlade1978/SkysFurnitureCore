@@ -24,7 +24,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.world.World;
-import net.minecraftforge.client.model.IPerspectiveAwareModel;
 import net.minecraftforge.common.property.IExtendedBlockState;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -33,7 +32,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * Client model wrapper selecting tile/item bench color without consuming saved block-state metadata.
  */
 @SideOnly(Side.CLIENT)
-public final class PaddedBenchBakedModel implements IPerspectiveAwareModel {
+public final class PaddedBenchBakedModel implements IBakedModel {
 
 	private final Map<PaddedBenchColour, IBakedModel> variants;
 	private final IBakedModel fallback;
@@ -110,9 +109,6 @@ public final class PaddedBenchBakedModel implements IPerspectiveAwareModel {
 
 	@Override
 	public Pair<? extends IBakedModel, Matrix4f> handlePerspective(TransformType transformType) {
-		if (this.fallback instanceof IPerspectiveAwareModel) {
-			return ((IPerspectiveAwareModel)this.fallback).handlePerspective(transformType);
-		}
-		return Pair.of(this, null);
+		return this.fallback.handlePerspective(transformType);
 	}
 }

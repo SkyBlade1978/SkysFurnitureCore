@@ -65,8 +65,8 @@ public final class GuiStorageCell extends GuiContainer {
 	@Override
 	protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
 		int width = this.menu.getPageCount() > 1 ? 104 : 160;
-		this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(this.menu.getTitle(), width), 8, 6, 0xFF362316);
-		if (this.menu.getPageCount() > 1) this.fontRendererObj.drawString((this.menu.getPage() + 1) + "/" + this.menu.getPageCount(), 133, 5, 0xFF362316);
-		this.fontRendererObj.drawString(I18n.format("container.inventory"), 8, this.menu.getVisibleRows() * 18 + 20, 0xFF362316);
+		this.fontRenderer.drawString(this.fontRenderer.trimStringToWidth(this.menu.getTitle(), width), 8, 6, 0xFF362316);
+		if (this.menu.getPageCount() > 1) this.fontRenderer.drawString((this.menu.getPage() + 1) + "/" + this.menu.getPageCount(), 133, 5, 0xFF362316);
+		this.fontRenderer.drawString(I18n.format("container.inventory"), 8, this.menu.getVisibleRows() * 18 + 20, 0xFF362316);
 	}
 }

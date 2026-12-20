@@ -142,8 +142,8 @@ public class GuiBarrel extends GuiContainer {
 		this.drawCenteredText(amount, AMOUNT_Y);
 
 		if (this.batchControls) {
-			this.fontRendererObj.drawString(I18n.format("gui.skysfurniturecore.barrel.ingredient"), 13, 79, TEXT_DARK);
-			this.fontRendererObj.drawString(I18n.format("gui.skysfurniturecore.barrel.result"), 122, 79, TEXT_DARK);
+			this.fontRenderer.drawString(I18n.format("gui.skysfurniturecore.barrel.ingredient"), 13, 79, TEXT_DARK);
+			this.fontRenderer.drawString(I18n.format("gui.skysfurniturecore.barrel.result"), 122, 79, TEXT_DARK);
 		}
 	}
 
@@ -285,8 +285,8 @@ public class GuiBarrel extends GuiContainer {
 	}
 
 	private void drawCenteredText(String text, int y) {
-		String trimmed = this.fontRendererObj.trimStringToWidth(text, this.xSize - TEXT_TRIM_PADDING);
-		this.fontRendererObj.drawString(trimmed,
-			(this.xSize - this.fontRendererObj.getStringWidth(trimmed)) / 2, y, TEXT_DARK);
+		String trimmed = this.fontRenderer.trimStringToWidth(text, this.xSize - TEXT_TRIM_PADDING);
+		this.fontRenderer.drawString(trimmed,
+			(this.xSize - this.fontRenderer.getStringWidth(trimmed)) / 2, y, TEXT_DARK);
 	}
 }

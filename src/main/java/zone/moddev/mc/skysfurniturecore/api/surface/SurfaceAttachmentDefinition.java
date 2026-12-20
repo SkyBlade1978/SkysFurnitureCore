@@ -18,7 +18,7 @@ public final class SurfaceAttachmentDefinition {
 	private SurfaceAttachmentDefinition(Builder builder) {
 		this.stateName = builder.stateName;
 		this.item = Objects.requireNonNull(builder.item, "Supply an attachment item").copy();
-		this.item.stackSize = 1;
+		this.item.setCount(1);
 		this.lightLevel = builder.lightLevel;
 		this.embedded = builder.embedded;
 		this.restoreLegacyItem = builder.restoreLegacyItem;
@@ -109,7 +109,7 @@ public final class SurfaceAttachmentDefinition {
 		 * @throws IllegalArgumentException if item is null, empty or has no item
 		 */
 		public Builder item(ItemStack item) {
-			if (item == null || item.stackSize <= 0 || item.getItem() == null)
+			if (item == null || item.getCount() <= 0 || item.getItem() == null)
 				throw new IllegalArgumentException("Invalid attachment item");
 			this.item = item.copy();
 			return this;

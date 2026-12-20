@@ -217,7 +217,7 @@ public final class SurfaceContentRegistry {
 	 * @return the first supplied descriptor, otherwise a singleton with width 0.5 and height 0.75 block units
 	 */
 	public static synchronized Descriptor describe(ItemStack stack) {
-		if (stack == null || stack.stackSize <= 0)
+		if (stack == null || stack.getCount() <= 0)
 			return DEFAULT;
 		Provider provider = PROVIDERS.get(stack.getItem());
 		Descriptor result = provider == null ? null : provider.describe(stack);

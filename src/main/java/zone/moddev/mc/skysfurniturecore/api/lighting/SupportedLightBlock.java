@@ -60,7 +60,7 @@ public abstract class SupportedLightBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta));
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta));
 	}
 
 	@Override
@@ -100,7 +100,7 @@ public abstract class SupportedLightBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
+	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
 		Block wall = this.wallVariant();
 
 		if (wall != null && side.getAxis().isHorizontal() && world.isSideSolid(pos.offset(side.getOpposite()), side, true)) {
@@ -135,12 +135,12 @@ public abstract class SupportedLightBlock extends HorizontalFurnitureBlock {
 		super.onBlockAdded(world, pos, state);
 
 		if (!world.isRemote && this.getLightDefinition().getPoweredTarget() != null) {
-			this.neighborChanged(state, world, pos, this);
+			this.neighborChanged(state, world, pos, this, pos);
 		}
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed) {
+	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block changed, BlockPos fromPos) {
 		if (!this.hasSupport(world, pos, state)) {
 			if (!world.isRemote) {
 				this.dropBlockAsItem(world, pos, state, 0);
@@ -176,8 +176,9 @@ public abstract class SupportedLightBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY,
+	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY,
 			float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		LightDefinition.Use rule = this.getLightDefinition().getUse(held);
 
 		if (rule == null) {
@@ -206,7 +207,7 @@ public abstract class SupportedLightBlock extends HorizontalFurnitureBlock {
 	}
 
 	@Override
-	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity) {
+	public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB filter, List<AxisAlignedBB> boxes, Entity entity, boolean isActualState) {
 		for (AxisAlignedBB box : this.getLightDefinition().getGeometry().get(state.getValue(FACING)).collision) {
 			addCollisionBoxToList(pos, filter, boxes, box);
 		}
@@ -229,7 +230,7 @@ public abstract class SupportedLightBlock extends HorizontalFurnitureBlock {
 
 	@Override
 	@SideOnly(Side.CLIENT)
-	public BlockRenderLayer getBlockLayer() {
+	public BlockRenderLayer getRenderLayer() {
 		return BlockRenderLayer.CUTOUT;
 	}
 

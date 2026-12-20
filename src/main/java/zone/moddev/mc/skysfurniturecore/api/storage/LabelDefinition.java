@@ -29,7 +29,7 @@ public final class LabelDefinition {
 	 */
 	public Vec3d anchor(EnumFacing labelFace, EnumFacing containerFacing) {
 		double radius = containerFacing != null && containerFacing.getAxis() != labelFace.getAxis() ? this.flankDistance : this.distance;
-		return new Vec3d(0.5 + labelFace.getFrontOffsetX() * radius, this.height, 0.5 + labelFace.getFrontOffsetZ() * radius);
+		return new Vec3d(0.5 + labelFace.getXOffset() * radius, this.height, 0.5 + labelFace.getZOffset() * radius);
 	}
 	/**
 	 * Positions a label by its height and distance from the container centre, in model pixels.

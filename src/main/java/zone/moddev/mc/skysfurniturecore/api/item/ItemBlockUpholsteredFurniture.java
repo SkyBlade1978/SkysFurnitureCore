@@ -1,6 +1,6 @@
 package zone.moddev.mc.skysfurniturecore.api.item;
 
-import java.util.List;
+import net.minecraft.util.NonNullList;
 import java.util.Objects;
 
 import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColour;
@@ -8,7 +8,6 @@ import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColourHelper;
 
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.translation.I18n;
@@ -46,7 +45,11 @@ public class ItemBlockUpholsteredFurniture extends ItemBlock {
 						+ colour.getSerializedName()) + " " + base;
 	}
 
-	@Override public void getSubItems(Item item, CreativeTabs tab, List<ItemStack> subItems) {
+	@Override public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> subItems) {
+		if (!this.isInCreativeTab(tab)) {
+			return;
+		}
+
 		for (UpholsteryColour colour : UpholsteryColour.values())
 			subItems.add(UpholsteryColourHelper.createStack(block, 1, colour));
 	}

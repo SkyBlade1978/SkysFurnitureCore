@@ -19,7 +19,6 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.fml.common.registry.GameRegistry;
 
 /** A bed is a set of named cells, not a prescribed head/foot/left/right block catalogue. */
 public final class BedDefinition {
@@ -85,12 +84,14 @@ public final class BedDefinition {
 		return Objects.requireNonNull(this.hiddenBlocks.get(key), "Unknown hidden bed block: " + key);
 	}
 
-	/** Call after registering the visible bed to preserve the content's existing registry order. */
-	public void registerHiddenBlocks(Consumer<Block> registered) {
-		Objects.requireNonNull(registered);
+	/**
+	 * Registers the remaining structural parts in definition order after the visible bed.
+	 * @param register block registry callback for the current Forge registration event
+	 */
+	public void registerHiddenBlocks(Consumer<Block> register) {
+		Objects.requireNonNull(register);
 		for (Block block : this.hiddenBlocks.values()) {
-			GameRegistry.register(block);
-			registered.accept(block);
+			register.accept(block);
 		}
 	}
 	/**

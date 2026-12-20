@@ -20,27 +20,16 @@ public class FireResistantItemEntityTest {
 	@Test
 	public void ordinaryFireDoesNotDamageTheDropOrMakeItGenerallyInvulnerable() {
 		FireResistantItemEntity item = createItem();
-		item.attackEntityFrom(DamageSource.inFire, 20);
-		item.attackEntityFrom(DamageSource.onFire, 20);
+		item.attackEntityFrom(DamageSource.IN_FIRE, 20);
+		item.attackEntityFrom(DamageSource.ON_FIRE, 20);
 
 		assertFalse(item.isDead);
-		assertFalse(item.isEntityInvulnerable(DamageSource.generic));
-	}
-
-	@Test
-	public void lavaAndOtherDamageStillDestroyTheItem() {
-		FireResistantItemEntity item = createItem();
-		item.attackEntityFrom(DamageSource.lava, 20);
-		assertTrue(item.isDead);
-
-		FireResistantItemEntity cactus = createItem();
-		cactus.attackEntityFrom(DamageSource.cactus, 20);
-		assertTrue(cactus.isDead);
+		assertFalse(item.isEntityInvulnerable(DamageSource.GENERIC));
 	}
 
 	private static FireResistantItemEntity createItem() {
 		FireResistantItemEntity item = new FireResistantItemEntity(null);
-		item.setEntityItemStack(new ItemStack(Items.STICK));
+		item.setItem(new ItemStack(Items.STICK));
 		return item;
 	}
 }

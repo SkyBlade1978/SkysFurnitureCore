@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.VertexBuffer;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -54,13 +54,13 @@ public final class TileEntityBarrelRenderer extends TileEntitySpecialRenderer<St
 	};
 
 	@Override
-	public void renderTileEntityAt(StorageBarrelTile tile, double x, double y, double z, float ticks, int destroyStage) {
+	public void render(StorageBarrelTile tile, double x, double y, double z, float ticks, int destroyStage, float alpha) {
 		if (tile.getBarrelLabel().getSign() != null) {
 			IBlockState state = tile.getWorld().getBlockState(tile.getPos());
 			if (state.getBlock() instanceof StorageBarrelBlock) {
 				EnumFacing face = tile.getLabelFacing();
 				Vec3d anchor = ((StorageBarrelBlock)state.getBlock()).getLabelAnchor(state, face);
-				FurnitureLabelRenderer.render(tile.getBarrelLabel(), x + anchor.xCoord, y + anchor.yCoord, z + anchor.zCoord,
+				FurnitureLabelRenderer.render(tile.getBarrelLabel(), x + anchor.x, y + anchor.y, z + anchor.z,
 					-face.getOpposite().getHorizontalAngle(), ((StorageBarrelBlock)state.getBlock()).getLabelScale());
 			}
 		}
@@ -95,7 +95,7 @@ public final class TileEntityBarrelRenderer extends TileEntitySpecialRenderer<St
 		}
 
 		if (SurfaceRenderRegistry.get(stack) != null
-				&& !stack.getItem().getRegistryName().getResourceDomain().equals("minecraft")) {
+				&& !stack.getItem().getRegistryName().getNamespace().equals("minecraft")) {
 			renderPile(stack, storage, SurfaceContentRegistry.describe(stack)
 				.getBounds(EnumFacing.NORTH), null, x, y, z);
 			return;
@@ -128,7 +128,7 @@ public final class TileEntityBarrelRenderer extends TileEntitySpecialRenderer<St
 		try {
 			GlStateManager.translate(x, y + (2 + 12 * fraction) / 16, z);
 			Tessellator tessellator = Tessellator.getInstance();
-			VertexBuffer buffer = tessellator.getBuffer();
+			BufferBuilder buffer = tessellator.getBuffer();
 			buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR_NORMAL);
 			// The wooden walls leave three connected strips across the barrel opening.
 			drawFill(buffer, texture, 4, 2.14D, 12, 4);
@@ -221,14 +221,14 @@ public final class TileEntityBarrelRenderer extends TileEntitySpecialRenderer<St
 		}
 	}
 
-	private static void drawFill(VertexBuffer buffer, TextureAtlasSprite sprite, double x1, double z1, double x2, double z2) {
+	private static void drawFill(BufferBuilder buffer, TextureAtlasSprite sprite, double x1, double z1, double x2, double z2) {
 		vertex(buffer, sprite, x1, z1);
 		vertex(buffer, sprite, x1, z2);
 		vertex(buffer, sprite, x2, z2);
 		vertex(buffer, sprite, x2, z1);
 	}
 
-	private static void vertex(VertexBuffer buffer, TextureAtlasSprite sprite, double x, double z) {
+	private static void vertex(BufferBuilder buffer, TextureAtlasSprite sprite, double x, double z) {
 		buffer.pos(x / 16, 0, z / 16).tex(sprite.getInterpolatedU(x), sprite.getInterpolatedV(z))
 			.color(255, 255, 255, 255).normal(0, 1, 0).endVertex();
 	}

@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
  */
 public final class SurfaceTileRenderer extends TileEntitySpecialRenderer<SurfaceTile> {
 	@Override
-	public void renderTileEntityAt(SurfaceTile tile, double x, double y, double z, float partialTicks, int destroyStage) {
+	public void render(SurfaceTile tile, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
 		SurfaceSetting surface = tile.getSurfaceSetting();
 		double height = tile.getSurfaceHeight();
 		for (SurfaceSetting.Slot slot : SurfaceSetting.Slot.values()) {

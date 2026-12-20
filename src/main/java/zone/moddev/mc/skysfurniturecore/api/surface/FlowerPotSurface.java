@@ -54,7 +54,7 @@ public final class FlowerPotSurface implements SurfaceInteractionRegistry.Handle
 			return null;
 		}
 
-		ItemStack plant = ItemStack.loadItemStackFromNBT(pot.getTagCompound().getCompoundTag(PLANT_TAG));
+		ItemStack plant = new ItemStack(pot.getTagCompound().getCompoundTag(PLANT_TAG));
 		return VasePlantHelper.isPlantItem(plant) ? plant : null;
 	}
 
@@ -62,14 +62,14 @@ public final class FlowerPotSurface implements SurfaceInteractionRegistry.Handle
 		NBTTagCompound tag = pot.getTagCompound();
 		tag.removeTag(PLANT_TAG);
 
-		if (tag.hasNoTags()) {
+		if (tag.isEmpty()) {
 			pot.setTagCompound(null);
 		}
 	}
 
 	@Override
 	public boolean canHandle(ItemStack displayed, ItemStack held) {
-		return getPlant(displayed) != null ? held == null : VasePlantHelper.isPlantItem(held);
+		return getPlant(displayed) != null ? held.isEmpty() : VasePlantHelper.isPlantItem(held);
 	}
 
 	@Override
@@ -87,8 +87,8 @@ public final class FlowerPotSurface implements SurfaceInteractionRegistry.Handle
 			tag.setTag(PLANT_TAG, VasePlantHelper.copyOne(held).writeToNBT(new NBTTagCompound()));
 			pot.setTagCompound(tag);
 
-			if (!player.capabilities.isCreativeMode && --held.stackSize <= 0) {
-				player.setHeldItem(hand, null);
+			if (!player.capabilities.isCreativeMode) {
+			held.shrink(1);
 			}
 		}
 

@@ -84,8 +84,8 @@ public abstract class MultiPartChairBlock<P extends Enum<P> & net.minecraft.util
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY,
-			float hitZ, int meta, EntityLivingBase placer, ItemStack stack) {
-		return super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer, stack)
+			float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
+		return super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer, hand)
 			.withProperty(this.getChairPartProperty(), this.getChairParts().get(0));
 	}
 
@@ -108,16 +108,16 @@ public abstract class MultiPartChairBlock<P extends Enum<P> & net.minecraft.util
 
 	@Override
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
-			EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
 		if (state.getValue(this.getChairPartProperty()) == this.getChairParts().get(0)) {
-			return super.onBlockActivated(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
+			return super.onBlockActivated(worldIn, pos, state, playerIn, hand, side, hitX, hitY, hitZ);
 		}
 
 		BlockPos lowerPos = this.getLowerPos(pos, state);
 		IBlockState lowerState = worldIn.getBlockState(lowerPos);
 
 		if (lowerState.getBlock() == this && lowerState.getValue(this.getChairPartProperty()) == this.getChairParts().get(0)) {
-			return super.onBlockActivated(worldIn, lowerPos, lowerState, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
+			return super.onBlockActivated(worldIn, lowerPos, lowerState, playerIn, hand, side, hitX, hitY, hitZ);
 		}
 
 		return false;
@@ -188,7 +188,7 @@ public abstract class MultiPartChairBlock<P extends Enum<P> & net.minecraft.util
 
 	@Override
 	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox,
-			List<AxisAlignedBB> collidingBoxes, Entity entityIn) {
+			List<AxisAlignedBB> collidingBoxes, Entity entityIn, boolean isActualState) {
 		if (!(entityIn instanceof FurnitureSeat)) {
 			this.addRotatedCollisionBoxes(state, pos, entityBox, collidingBoxes);
 		}
@@ -199,7 +199,7 @@ public abstract class MultiPartChairBlock<P extends Enum<P> & net.minecraft.util
 		P[] parts = this.getChairPartProperty().getValueClass().getEnumConstants();
 		int index = meta >> 2;
 		P part = parts[index >= 0 && index < parts.length ? index : 0];
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3))
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3))
 			.withProperty(this.getChairPartProperty(), part);
 	}
 

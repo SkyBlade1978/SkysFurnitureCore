@@ -123,6 +123,10 @@ tasks.register('verifyCoreArtifact') {
     description = 'Audits the standalone runtime JAR before distribution.'
     dependsOn releaseJar
     doLast {
+        def entryPoint = file('src/main/java/zone/moddev/mc/skysfurniturecore/SkysFurnitureCore.java')
+        if (!entryPoint.getText('UTF-8').contains('String VERSION = "' + project.version + '"')) {
+            throw new GradleException('Update SkysFurnitureCore.VERSION to match mod_version')
+        }
         File archive = layout.buildDirectory.file("libs/${base.archivesName.get()}-${project.version}.jar").get().asFile
         new java.util.zip.ZipFile(archive).withCloseable { zip ->
             if (!zip.getEntry('mcmod.info') || !zip.getEntry('zone/moddev/mc/skysfurniturecore/SkysFurnitureCore.class')

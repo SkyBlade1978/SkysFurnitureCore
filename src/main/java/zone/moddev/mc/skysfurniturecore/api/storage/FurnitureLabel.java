@@ -31,7 +31,7 @@ public final class FurnitureLabel {
 	 * @return whether it can supply a furniture label
 	 */
 	public static boolean isSign(ItemStack stack) {
-		return stack != null && stack.stackSize > 0 && stack.getItem() == Items.SIGN;
+		return stack != null && stack.getCount() > 0 && stack.getItem() == Items.SIGN;
 	}
 
 	/**
@@ -43,16 +43,16 @@ public final class FurnitureLabel {
 	 */
 	public static AxisAlignedBB bounds(Vec3d anchor, EnumFacing face, double scale) {
 		double width = BOARD.maxX * scale;
-		double top = anchor.yCoord + BOARD.maxY * scale;
+		double top = anchor.y + BOARD.maxY * scale;
 		double front = -BOARD.minZ * scale;
 		double back = -BOARD.maxZ * scale;
-		int x = face.getFrontOffsetX();
-		int z = face.getFrontOffsetZ();
+		int x = face.getXOffset();
+		int z = face.getZOffset();
 		return x == 0
-			? new AxisAlignedBB(anchor.xCoord - width, anchor.yCoord, anchor.zCoord + z * back,
-				anchor.xCoord + width, top, anchor.zCoord + z * front)
-			: new AxisAlignedBB(anchor.xCoord + x * back, anchor.yCoord, anchor.zCoord - width,
-				anchor.xCoord + x * front, top, anchor.zCoord + width);
+			? new AxisAlignedBB(anchor.x - width, anchor.y, anchor.z + z * back,
+				anchor.x + width, top, anchor.z + z * front)
+			: new AxisAlignedBB(anchor.x + x * back, anchor.y, anchor.z - width,
+				anchor.x + x * front, top, anchor.z + width);
 	}
 
 	/** Treat the fitted sign as read-only. */
@@ -84,7 +84,7 @@ public final class FurnitureLabel {
 	public void set(ItemStack sign, String text) {
 		this.sign = isSign(sign) ? sign.copy() : null;
 		if (this.sign != null) {
-			this.sign.stackSize = 1;
+			this.sign.setCount(1);
 		}
 
 		String line = ChatAllowedCharacters.filterAllowedCharacters(text);
@@ -107,7 +107,7 @@ public final class FurnitureLabel {
 	 * @param compound saved owner data
 	 */
 	public void readFromNBT(NBTTagCompound compound) {
-		this.set(ItemStack.loadItemStackFromNBT(compound.getCompoundTag("LabelSign")), compound.getString("LabelText"));
+		this.set(new ItemStack(compound.getCompoundTag("LabelSign")), compound.getString("LabelText"));
 	}
 
 	/**

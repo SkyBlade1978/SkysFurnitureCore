@@ -85,14 +85,14 @@ public abstract class CrateBlock extends Block {
 
 	@Override
 	public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing face, float x, float y,
-			float z, int meta, EntityLivingBase placer, ItemStack stack) {
+			float z, int meta, EntityLivingBase placer, EnumHand hand) {
 		EnumFacing front = placer == null ? EnumFacing.SOUTH : placer.getHorizontalFacing().getOpposite();
 		return this.getDefaultState().withProperty(FACING, front);
 	}
 
 	@Override
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3));
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3));
 	}
 
 	@Override
@@ -131,7 +131,8 @@ public abstract class CrateBlock extends Block {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
-			EnumHand hand, ItemStack held, EnumFacing side, float hitX, float hitY, float hitZ) {
+			EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack held = player.getHeldItem(hand);
 		CrateTile crate = findCrate(world, pos);
 		if (side != state.getValue(FACING) || crate == null) {
 			return false;
@@ -140,7 +141,7 @@ public abstract class CrateBlock extends Block {
 		boolean canEdit = !player.isSpectator() && player.capabilities.allowEdit && world.isBlockModifiable(player, pos);
 		if (player.isSneaking()) {
 			float width = side.getAxis() == EnumFacing.Axis.X ? hitZ : hitX;
-			if (held != null || width < 5.0F / 16 || width > 11.0F / 16 || hitY < 11.0F / 16 || hitY > 15.75F / 16) {
+			if (!held.isEmpty() || width < 5.0F / 16 || width > 11.0F / 16 || hitY < 11.0F / 16 || hitY > 15.75F / 16) {
 				return false;
 			}
 			if (!world.isRemote && canEdit) {
@@ -151,7 +152,7 @@ public abstract class CrateBlock extends Block {
 			return true;
 		}
 
-		if (FurnitureLabel.isSign(held) || held == null && isLabelHit(state, world, pos, player)) {
+		if (FurnitureLabel.isSign(held) || held.isEmpty() && isLabelHit(state, world, pos, player)) {
 			if (!world.isRemote && canEdit) {
 				player.openGui(SkysFurnitureCore.instance, StorageGuiHandler.crateLabelId(hand), world,
 					pos.getX(), pos.getY(), pos.getZ());
@@ -159,7 +160,7 @@ public abstract class CrateBlock extends Block {
 			return true;
 		}
 
-		if (held == null && hand == EnumHand.MAIN_HAND && FurnitureLabel.isSign(player.getHeldItemOffhand())) {
+		if (held.isEmpty() && hand == EnumHand.MAIN_HAND && FurnitureLabel.isSign(player.getHeldItemOffhand())) {
 			return false;
 		}
 		if (!world.isRemote && crate.canOpen(player)) {
@@ -197,7 +198,7 @@ public abstract class CrateBlock extends Block {
 		}
 
 		EnumFacing face = state.getValue(FACING);
-		if ((end.xCoord - start.xCoord) * face.getFrontOffsetX() + (end.zCoord - start.zCoord) * face.getFrontOffsetZ() >= 0) {
+		if ((end.x - start.x) * face.getXOffset() + (end.z - start.z) * face.getZOffset() >= 0) {
 			return body;
 		}
 		RayTraceResult hit = FurnitureLabel.bounds(labelAnchor(face), face, this.getLabelScale()).offset(pos).calculateIntercept(start, end);
@@ -235,7 +236,7 @@ public abstract class CrateBlock extends Block {
 		if (willHarvest) {
 			return true; // Keep the tile until the packed crate item has been created.
 		}
-		if (!world.isRemote && crate != null && !crate.writeDropData().hasNoTags()) {
+		if (!world.isRemote && crate != null && !crate.writeDropData().isEmpty()) {
 			spawnAsEntity(world, pos, this.makeDrop(crate));
 		}
 		return super.removedByPlayer(state, world, pos, player, false);
@@ -260,7 +261,7 @@ public abstract class CrateBlock extends Block {
 		ItemStack stack = new ItemStack(this);
 		if (crate != null) {
 			NBTTagCompound packed = crate.writeDropData();
-			if (!packed.hasNoTags()) {
+			if (!packed.isEmpty()) {
 				stack.setTagInfo("BlockEntityTag", packed);
 			}
 		}

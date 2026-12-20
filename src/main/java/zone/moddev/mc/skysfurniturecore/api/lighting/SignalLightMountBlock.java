@@ -82,8 +82,8 @@ public abstract class SignalLightMountBlock extends SealedLightMountBlock {
 	}
 
 	@Override
-	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn) {
-		super.neighborChanged(state, worldIn, pos, blockIn);
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+		super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
 
 		if (worldIn.getBlockState(pos).getBlock() != this) {
 			return;
@@ -202,7 +202,7 @@ public abstract class SignalLightMountBlock extends SealedLightMountBlock {
 	 */
 	protected void notifyNeighbors(World worldIn, BlockPos pos) {
 		for (EnumFacing direction : EnumFacing.values()) {
-			worldIn.notifyNeighborsOfStateChange(pos.offset(direction), this);
+			worldIn.notifyNeighborsOfStateChange(pos.offset(direction), this, true);
 		}
 	}
 

@@ -45,9 +45,9 @@ public final class FlameEffect implements LightEffectRegistry.Effect {
 	public void tick(LightDefinition definition, IBlockState state, World world, BlockPos pos, Random random) {
 		for (LightEffectPosition position : this.positions) {
 			Vec3d offset = position.getOffset(state.getValue(HorizontalFurnitureBlock.FACING));
-			double x = pos.getX() + offset.xCoord;
-			double y = pos.getY() + offset.yCoord;
-			double z = pos.getZ() + offset.zCoord;
+			double x = pos.getX() + offset.x;
+			double y = pos.getY() + offset.y;
+			double z = pos.getZ() + offset.z;
 
 			if (this.smokeChance > 0 && random.nextInt(this.smokeChance) == 0) {
 				world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, x, y + this.smokeRise, z, 0, 0, 0);

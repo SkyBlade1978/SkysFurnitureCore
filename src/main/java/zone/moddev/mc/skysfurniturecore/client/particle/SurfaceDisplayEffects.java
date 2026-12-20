@@ -43,7 +43,7 @@ public final class SurfaceDisplayEffects {
 	}
 
 	private static void tickLevel(ShelvingUnitTile shelf, ShelfLevel level, Random random) {
-		Vec3d origin = new Vec3d(shelf.getPos()).addVector(0.5D + level.getSurfaceOffsetX(), level.getSurfaceHeight(), 0.5D + level.getSurfaceOffsetZ());
+		Vec3d origin = new Vec3d(shelf.getPos()).add(0.5D + level.getSurfaceOffsetX(), level.getSurfaceHeight(), 0.5D + level.getSurfaceOffsetZ());
 		World world = shelf.getWorld();
 		tickSurface(world, origin, level.getSurfaceSetting(), level.getScale(), random);
 
@@ -60,7 +60,7 @@ public final class SurfaceDisplayEffects {
 			Vec3d offset = new Vec3d(placement.x, placement.y, placement.z).rotateYaw((float) Math.toRadians(shelfYaw));
 			Vec3d item = origin.add(offset);
 			if (lavaBucket) {
-				lava(world, item.addVector(0, BUCKET_LAVA_HEIGHT * placement.scaleY, 0), random);
+				lava(world, item.add(0, BUCKET_LAVA_HEIGHT * placement.scaleY, 0), random);
 			} else {
 				SurfaceEffectRegistry.tick(stack, new Context(world, item, shelfYaw + placement.yaw, placement.scale, placement.scaleY, random, Location.SHELF_ARRANGEMENT));
 			}
@@ -79,7 +79,7 @@ public final class SurfaceDisplayEffects {
 		for (Slot slot : Slot.values()) {
 			ItemStack stack = setting.getItem(slot);
 			if (SurfaceEffectRegistry.hasEffect(stack)) {
-				Vec3d item = origin.addVector((setting.getX(slot) - 0.5D) * scale, 0, (setting.getZ(slot) - 0.5D) * scale);
+				Vec3d item = origin.add((setting.getX(slot) - 0.5D) * scale, 0, (setting.getZ(slot) - 0.5D) * scale);
 				float yaw = setting.getFacing(slot).getOpposite().getHorizontalAngle();
 				SurfaceEffectRegistry.tick(stack, new Context(world, item, yaw, scale, scale, random, Location.SURFACE));
 			}
@@ -101,13 +101,13 @@ public final class SurfaceDisplayEffects {
 
 	private static void lava(World world, Vec3d point, Random random) {
 		if (random.nextInt(25) == 0) {
-			world.spawnParticle(EnumParticleTypes.LAVA, point.xCoord, point.yCoord, point.zCoord, 0, 0, 0);
-			world.playSound(point.xCoord, point.yCoord, point.zCoord, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F,
+			world.spawnParticle(EnumParticleTypes.LAVA, point.x, point.y, point.z, 0, 0, 0);
+			world.playSound(point.x, point.y, point.z, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F,
 					0.9F + random.nextFloat() * 0.15F, false);
 		}
 
 		if (random.nextInt(200) == 0) {
-			world.playSound(point.xCoord, point.yCoord, point.zCoord, SoundEvents.BLOCK_LAVA_AMBIENT, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F,
+			world.playSound(point.x, point.y, point.z, SoundEvents.BLOCK_LAVA_AMBIENT, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F,
 					0.9F + random.nextFloat() * 0.15F, false);
 		}
 	}

@@ -163,7 +163,7 @@ public abstract class GridStorageBlock extends StorageBlock {
 		previous.keySet().forEach(part -> {
 			IBlockState state = world.getBlockState(part);
 			world.notifyBlockUpdate(part, state, state, 3);
-			world.notifyNeighborsOfStateChange(part, state.getBlock());
+			world.notifyNeighborsOfStateChange(part, state.getBlock(), true);
 		});
 		return true;
 	}
@@ -195,8 +195,8 @@ public abstract class GridStorageBlock extends StorageBlock {
 
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand,
-			ItemStack held, EnumFacing side, float x, float y, float z) {
-		return this.activatePart(world, pos, player, new Vec3d(pos).addVector(x, y, z));
+			EnumFacing side, float x, float y, float z) {
+		return this.activatePart(world, pos, player, new Vec3d(pos).add(x, y, z));
 	}
 
 	/**
@@ -214,8 +214,8 @@ public abstract class GridStorageBlock extends StorageBlock {
 		}
 		EnumFacing facing = world.getBlockState(owner.getPos()).getValue(FACING);
 		Vec3d local = point.subtract(new Vec3d(owner.getPos()));
-		AxisAlignedBB pointBox = new AxisAlignedBB(local.xCoord, local.yCoord, local.zCoord,
-			local.xCoord, local.yCoord, local.zCoord);
+		AxisAlignedBB pointBox = new AxisAlignedBB(local.x, local.y, local.z,
+			local.x, local.y, local.z);
 		AxisAlignedBB canonical = rotate(pointBox, facing == EnumFacing.EAST ? EnumFacing.WEST : facing == EnumFacing.WEST ? EnumFacing.EAST : facing);
 		for (StorageCellDefinition cell : owner.getLayout().getCells()) {
 			for (StoragePanel panel : owner.getLayout().getCellPanels(cell.getKey(), owner.isDrawerOpen(cell.getKey()))) {
@@ -248,7 +248,7 @@ public abstract class GridStorageBlock extends StorageBlock {
 		EnumFacing facing = world.getBlockState(owner.getPos()).getValue(FACING);
 		EnumFacing right = facing.rotateYCCW();
 		BlockPos delta = part.subtract(owner.getPos());
-		int column = delta.getX() * right.getFrontOffsetX() + delta.getZ() * right.getFrontOffsetZ();
+		int column = delta.getX() * right.getXOffset() + delta.getZ() * right.getZOffset();
 		int level = delta.getY();
 		List<StoragePanel> panels = new ArrayList<>(owner.getLayout().getFramePanels());
 		for (StorageCellDefinition cell : owner.getLayout().getCells()) {

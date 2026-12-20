@@ -1,5 +1,7 @@
 package zone.moddev.mc.skysfurniturecore.api.item;
 
+import net.minecraft.client.util.ITooltipFlag;
+import net.minecraft.world.World;
 import java.util.List;
 
 import zone.moddev.mc.skysfurniturecore.api.block.FurnitureBarrelBlock;
@@ -7,7 +9,6 @@ import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 import zone.moddev.mc.skysfurniturecore.api.vessel.FluidAgingRegistry;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
@@ -30,7 +31,7 @@ public class ItemBlockBarrel extends ItemBlock {
 			? 1 : ((FurnitureBarrelBlock)block).getEmptyItemStackLimit();
 	}
 	@Override @SideOnly(Side.CLIENT)
-	public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean advanced) {
+	public void addInformation(ItemStack stack, World world, List<String> tooltip, ITooltipFlag flag) {
 		FluidStack fluid = StorageBarrelTile.getFluidFromItemStack(stack);
 		if (fluid != null && fluid.amount > 0) {
 			tooltip.add(FluidAgingRegistry.getDisplayName(fluid));
