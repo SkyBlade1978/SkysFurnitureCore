@@ -1,6 +1,5 @@
 package zone.moddev.mc.skysfurniturecore.api.item;
 
-import net.minecraft.util.NonNullList;
 import java.util.Objects;
 
 import zone.moddev.mc.skysfurniturecore.api.upholstery.UpholsteryColour;
@@ -10,7 +9,10 @@ import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.text.translation.I18n;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
 
 /**
  * Furniture item preserving explicit upholstery color through placement and item metadata variants.
@@ -36,6 +38,25 @@ public class ItemBlockUpholsteredFurniture extends ItemBlock {
 	}
 
 	@Override public int getMetadata(int damage) { return 0; }
+
+	/**
+	 * The 1.12 recipe book rebuilds each ingredient from its item and metadata, then looks
+	 * for an inventory stack with identical NBT. Forge calls this hook when creating that
+	 * stack, so it can carry the same Color tag as the crafted chair or bed.
+	 */
+	@Override
+	public ICapabilityProvider initCapabilities(ItemStack stack, NBTTagCompound capabilities) {
+		if (!stack.hasTagCompound()) {
+			int metadata = stack.getMetadata();
+			UpholsteryColour colour = UpholsteryColour.byItemMetadata(metadata);
+
+			if (colour.getItemMetadata() == metadata) {
+				UpholsteryColourHelper.setColour(stack, colour);
+			}
+		}
+
+		return super.initCapabilities(stack, capabilities);
+	}
 
 	@Override public String getItemStackDisplayName(ItemStack stack) {
 		UpholsteryColour colour = UpholsteryColourHelper.getColour(stack);

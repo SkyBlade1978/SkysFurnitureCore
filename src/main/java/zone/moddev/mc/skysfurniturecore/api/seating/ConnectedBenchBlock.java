@@ -100,21 +100,17 @@ public abstract class ConnectedBenchBlock extends ChairBlock {
 		return stateForPlacement;
 	}
 
-	private BenchType getBenchType(IBlockState blockstate) {
-		if (blockstate == null)
-			return null;
-
-		if (blockstate.getProperties().containsKey(TYPE))
-			return (BenchType)blockstate.getProperties().get(TYPE);
-
-		return null;
+	/** A matching property name alone does not make a neighbouring block a seat. */
+	protected boolean isCompatibleBench(IBlockState state) {
+		return state != null && state.getBlock() instanceof ConnectedBenchBlock && state.getPropertyKeys().contains(TYPE);
 	}
 
-	private EnumFacing getBenchDirection(IBlockState blockstate) {
-		if (blockstate.getProperties().containsKey(TYPE))
-			return (EnumFacing)blockstate.getProperties().get(FACING);
+	private BenchType getBenchType(IBlockState state) {
+		return isCompatibleBench(state) ? state.getValue(TYPE) : null;
+	}
 
-		return null;
+	private EnumFacing getBenchDirection(IBlockState state) {
+		return isCompatibleBench(state) ? state.getValue(FACING) : null;
 	}
 
 	private int getOffset(EnumFacing direction, World world, BlockPos pos) {
